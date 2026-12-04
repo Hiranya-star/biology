@@ -3,148 +3,202 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lab Ekosistem & Piramida Ekologi 3-in-1 - Biologi SMA Kelas 10</title>
+  <title>Virtual BioTech Lab - Biologi SMA Kelas 10</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
       background-color: #060b16;
       color: #f8fafc;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       overflow: hidden;
+      user-select: none;
     }
 
-    canvas#ecoCanvas {
-      display: block;
-      width: 100vw;
+    /* ================= SIDEBAR KIRI ================= */
+    #sidebar {
+      width: 340px;
+      min-width: 310px;
       height: 100vh;
+      background: #0f172a;
+      border-right: 1px solid rgba(56, 189, 248, 0.25);
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      gap: 10px;
+      overflow-y: auto;
+      z-index: 20;
+    }
+    #sidebar::-webkit-scrollbar { width: 6px; }
+    #sidebar::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      padding-bottom: 8px;
+    }
+    .brand h1 { font-size: 16px; color: #38bdf8; }
+    .brand span {
+      font-size: 10.5px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      padding: 2px 7px;
+      border-radius: 99px;
+      border: 1px solid rgba(52, 211, 153, 0.4);
     }
 
-    /* Panel Kiri Atas: Mode, Ekosistem & Jenis Piramida */
-    #left-panel {
+    .section-box {
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #94a3b8;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-row { display: flex; gap: 6px; }
+    .ui-btn {
+      flex: 1;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 7px 6px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+    .ui-btn:hover { background: #334155; }
+    .ui-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .ui-btn.green-active { background: #059669; border-color: #34d399; color: #fff; }
+    .ui-btn.amber-active { background: #d97706; border-color: #fbbf24; color: #fff; }
+
+    /* Slider Suhu Inkubator */
+    .temp-control { display: flex; flex-direction: column; gap: 5px; }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+    .temp-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: #94a3b8;
+    }
+
+    /* Panduan Singkat */
+    .recipe-list {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+    .recipe-list b { color: #34d399; }
+    .recipe-list i { color: #fbbf24; }
+
+    /* Jurnal Praktikum */
+    #journal-list {
+      max-height: 125px;
+      overflow-y: auto;
+      font-size: 11px;
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 7px;
+    }
+    .journal-item {
+      background: rgba(15, 23, 42, 0.8);
+      padding: 6px 8px;
+      border-radius: 6px;
+      border-left: 3px solid #34d399;
+    }
+
+    /* ================= AREA KANVAS UTAMA ================= */
+    #main-stage {
+      flex: 1;
+      position: relative;
+      height: 100vh;
+      overflow: hidden;
+    }
+    canvas#labCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    canvas#labCanvas:active { cursor: grabbing; }
+
+    /* HUD Atas di Kanvas */
+    #top-hud {
       position: absolute;
       top: 14px;
       left: 14px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(52, 211, 153, 0.4);
-      border-radius: 12px;
-      padding: 12px 14px;
-      width: 325px;
-      backdrop-filter: blur(8px);
-      z-index: 10;
-    }
-    #left-panel h1 {
-      font-size: 15px;
-      color: #34d399;
-      margin-bottom: 8px;
-    }
-    .btn-row {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-    .ui-btn {
-      flex: 1;
-      background: rgba(30, 41, 59, 0.9);
-      color: #cbd5e1;
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      padding: 6px 8px;
-      border-radius: 7px;
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-      text-align: center;
-    }
-    .ui-btn:hover, .ui-btn.active {
-      background: #059669;
-      border-color: #34d399;
-      color: #ffffff;
-    }
-    .ui-btn.quiz-active {
-      background: #d97706;
-      border-color: #fbbf24;
-      color: #ffffff;
-    }
-    .ui-btn.pyr-active {
-      background: #0284c7;
-      border-color: #38bdf8;
-      color: #ffffff;
-    }
-    .guide-text {
-      font-size: 11.5px;
-      color: #94a3b8;
-      line-height: 1.45;
-      border-top: 1px solid rgba(148, 163, 184, 0.2);
-      padding-top: 7px;
-    }
-    .guide-text b { color: #38bdf8; }
-
-    /* Panel Kanan Atas: Skor, Timer & Kontrol */
-    #right-panel {
-      position: absolute;
-      top: 14px;
       right: 14px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      border-radius: 12px;
-      padding: 12px 14px;
-      width: 220px;
-      backdrop-filter: blur(8px);
-      z-index: 10;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .stat-row {
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .hud-pill {
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 8px 14px;
+      border-radius: 99px;
       font-size: 12.5px;
       font-weight: 600;
-      color: #e2e8f0;
+      backdrop-filter: blur(6px);
+      display: flex;
+      gap: 14px;
+      align-items: center;
     }
-    .stat-val { color: #fbbf24; }
-    .action-btn {
-      background: #0284c7;
-      color: white;
-      border: none;
-      padding: 7px 10px;
-      border-radius: 7px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .action-btn:hover { background: #0369a1; }
-    .sound-btn { background: #334155; }
+    .hud-pill span b { color: #fbbf24; }
 
-    /* Kartu Materi & Feedback Bawah */
+    /* Kartu Materi Bawah */
     #bio-feedback {
       position: absolute;
       bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
+      left: 16px;
+      right: 205px;
       background: rgba(15, 23, 42, 0.94);
-      border: 2px solid #38bdf8;
+      border: 2px solid #34d399;
       border-radius: 12px;
-      padding: 12px 18px;
-      max-width: 580px;
-      width: 90%;
+      padding: 12px 16px;
       backdrop-filter: blur(10px);
       z-index: 10;
-      text-align: center;
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.55);
     }
-    #bio-feedback h3 {
-      font-size: 15px;
-      color: #38bdf8;
+    #bio-feedback h3 { font-size: 14.5px; color: #34d399; margin-bottom: 3px; }
+    #fb-reaction {
+      font-size: 11.5px;
+      font-family: 'Courier New', monospace;
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.12);
+      padding: 2px 7px;
+      border-radius: 4px;
+      display: inline-block;
       margin-bottom: 4px;
     }
-    #bio-feedback p {
-      font-size: 12.5px;
-      color: #e2e8f0;
-      line-height: 1.45;
-    }
+    #bio-feedback p { font-size: 12.5px; color: #e2e8f0; line-height: 1.4; }
 
-    /* Preview Webcam */
+    /* Preview Webcam Pojok Kanan Bawah */
     #cam-box {
       position: absolute;
       bottom: 14px;
@@ -152,7 +206,7 @@
       width: 175px;
       height: 130px;
       border-radius: 10px;
-      border: 2px solid #34d399;
+      border: 2px solid #38bdf8;
       overflow: hidden;
       background: #000;
       z-index: 10;
@@ -168,9 +222,10 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      font-size: 11px;
-      color: #34d399;
+      font-size: 10.5px;
+      color: #38bdf8;
       text-align: center;
+      padding: 4px;
     }
   </style>
 
@@ -180,74 +235,122 @@
 </head>
 <body>
 
-  <!-- Panel Kiri Atas -->
-  <div id="left-panel">
-    <h1>🌿 Lab Piramida Ekologi (Kelas 10)</h1>
-    
-    <!-- Pilih Mode Belajar vs Kuis -->
-    <div class="btn-row">
-      <button class="ui-btn active" id="btn-mode-learn" onclick="setAppMode('learn')">📖 Mode Belajar</button>
-      <button class="ui-btn" id="btn-mode-quiz" onclick="setAppMode('quiz')">🏆 Mode Kuis</button>
+  <!-- ================= SIDEBAR ================= -->
+  <aside id="sidebar">
+    <div class="brand">
+      <h1>🧬 Virtual BioTech Lab</h1>
+      <span>Kelas 10 SMA</span>
     </div>
 
-    <!-- Pilih Ekosistem -->
-    <div class="btn-row">
-      <button class="ui-btn active" id="btn-eco-sawah" onclick="setEcosystem('sawah')">🌾 Sawah</button>
-      <button class="ui-btn" id="btn-eco-laut" onclick="setEcosystem('laut')">🌊 Laut</button>
+    <!-- 1. Pilih Topik Bioteknologi -->
+    <div class="section-box">
+      <div class="section-title">1. Cabang Bioteknologi</div>
+      <div class="btn-row">
+        <button class="ui-btn active" id="tab-conv" onclick="switchDomain('conventional')">🧫 Konvensional</button>
+        <button class="ui-btn" id="tab-mod" onclick="switchDomain('modern')">🧬 Modern (DNA)</button>
+      </div>
     </div>
 
-    <!-- Pilih Jenis Piramida -->
-    <div class="btn-row">
-      <button class="ui-btn pyr-active" id="btn-pyr-energy" onclick="setPyramidType('energy')">1️⃣ Energi</button>
-      <button class="ui-btn" id="btn-pyr-biomass" onclick="setPyramidType('biomass')">2️⃣ Biomassa</button>
-      <button class="ui-btn" id="btn-pyr-number" onclick="setPyramidType('number')">3️⃣ Jumlah</button>
+    <!-- 2. Mode Belajar vs Kuis (Konvensional) -->
+    <div class="section-box" id="conv-controls">
+      <div class="section-title">2. Mode & Filter Mikroba</div>
+      <div class="btn-row" style="margin-bottom: 6px;">
+        <button class="ui-btn green-active" id="mode-learn" onclick="setMode('learn')">📖 Belajar</button>
+        <button class="ui-btn" id="mode-quiz" onclick="setMode('quiz')">🏆 Kuis (90s)</button>
+      </div>
+      <div class="btn-row">
+        <button class="ui-btn active" id="flt-all" onclick="setFilter('all')">Semua</button>
+        <button class="ui-btn" id="flt-fungi" onclick="setFilter('Fungi')">🍄 Fungi</button>
+        <button class="ui-btn" id="flt-monera" onclick="setFilter('Monera')">🦠 Bakteri</button>
+      </div>
     </div>
 
-    <div class="guide-text" id="guide-box">
-      • <b>Angkat 1–3 Jari:</b> Ganti jenis piramida<br>
-      • <b>Kepalkan Tangan (0 Jari) pada Tingkat Piramida:</b> Simulasi kepunahan spesies (Efek Domino)<br>
-      • <b>Cubit (Jempol+Telunjuk):</b> Pindahkan kartu / klik
+    <!-- 3. Suhu Inkubator & Lensa Mikroskop -->
+    <div class="section-box" id="env-controls">
+      <div class="section-title">
+        <span>3. Inkubator & Mikroskop</span>
+        <span id="temp-badge" style="color:#34d399;">35°C (Optimal)</span>
+      </div>
+      <div class="temp-control">
+        <input type="range" id="temp-slider" min="10" max="80" value="35" oninput="setTemp(this.value)">
+        <div class="temp-labels">
+          <span>10°C (Dorman)</span>
+          <span>35°C (Optimal)</span>
+          <span>80°C (Mati)</span>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top: 8px;">
+        <button class="ui-btn" id="btn-microscope" onclick="toggleMicroscope()">🔬 Lensa Mikroskop: MATI</button>
+      </div>
     </div>
-  </div>
 
-  <!-- Panel Kanan Atas -->
-  <div id="right-panel">
-    <div class="stat-row" id="quiz-stats" style="display: none;">
-      <span>⏱️ Waktu: <span class="stat-val" id="timer-val">60s</span></span>
-      <span>⭐ Skor: <span class="stat-val" id="score-val">0</span></span>
+    <!-- 4. Panduan Praktikum -->
+    <div class="section-box">
+      <div class="section-title">4. Panduan & Kontrol</div>
+      <div class="recipe-list" id="guide-content">
+        <b>Kontrol:</b> Cubit jari di kamera <b>ATAU</b> klik-seret mouse/sentuh layar.<br>
+        • <b>Tempe:</b> Kedelai + <i>Rhizopus oryzae</i><br>
+        • <b>Tapai:</b> Singkong + <i>Saccharomyces cerevisiae</i><br>
+        • <b>Roti:</b> Tepung + <i>Saccharomyces cerevisiae</i><br>
+        • <b>Yoghurt:</b> Susu + <i>Lactobacillus bulgaricus</i><br>
+        • <b>Nata de Coco:</b> Air Kelapa + <i>Acetobacter xylinum</i><br>
+        • <b>Kecap:</b> Kedelai Hitam + <i>Aspergillus wentii</i>
+      </div>
     </div>
-    <div class="stat-row">
-      <span>🏅 Rekor Terbaik:</span>
-      <span class="stat-val" id="highscore-val">0</span>
+
+    <!-- 5. Jurnal Praktikum Otomatis -->
+    <div class="section-box" style="flex: 1; display: flex; flex-direction: column;">
+      <div class="section-title">
+        <span>5. Jurnal Praktikum</span>
+        <span id="journal-count">0 Catatan</span>
+      </div>
+      <div id="journal-list">
+        <div style="color:#64748b; font-style:italic;">Belum ada produk tercatat. Selesaikan percobaan untuk mencatat otomatis.</div>
+      </div>
+      <button class="ui-btn active" onclick="downloadJournal()">📥 Unduh Laporan (.txt)</button>
     </div>
-    <button class="action-btn" onclick="resetCurrentMode()">🔄 Reset / Pulihkan Ekosistem</button>
-    <button class="action-btn sound-btn" id="sound-toggle" onclick="toggleSound()">🔊 Suara: Aktif</button>
-  </div>
+  </aside>
 
-  <!-- Kartu Penjelasan Materi Biologi -->
-  <div id="bio-feedback">
-    <h3 id="fb-title">Mode Belajar: Piramida Energi Ekosistem Sawah</h3>
-    <p id="fb-desc">Amati aliran partikel energi (10% naik ke trofik atas, 90% terbuang sebagai panas). Arahkan tangan ke salah satu tingkat piramida lalu <b>kepalkan tangan</b> (atau klik) untuk mensimulasikan gangguan ekosistem!</p>
-  </div>
+  <!-- ================= MAIN STAGE ================= -->
+  <main id="main-stage">
+    <div id="top-hud">
+      <div class="hud-pill">
+        <span id="hud-progress">✅ Produk: <b>0 / 6</b></span>
+        <span id="hud-quiz" style="display:none;">⏱️ <b id="timer-val">90s</b> | ⭐ Skor: <b id="score-val">0</b></span>
+      </div>
+      <div class="hud-pill">
+        <button class="ui-btn" style="padding: 4px 10px;" onclick="resetLab()">🔄 Reset Wadah</button>
+        <button class="ui-btn" id="btn-sound" style="padding: 4px 10px;" onclick="toggleSound()">🔊 Suara</button>
+      </div>
+    </div>
 
-  <!-- Preview Webcam -->
-  <div id="cam-box">
-    <div id="cam-status">Memuat Kamera...</div>
-    <video id="webcam" autoplay playsinline></video>
-  </div>
+    <canvas id="labCanvas"></canvas>
 
-  <canvas id="ecoCanvas"></canvas>
+    <!-- Kartu Penjelasan Materi Biologi -->
+    <div id="bio-feedback">
+      <h3 id="fb-title">Praktikum Bioteknologi Konvensional</h3>
+      <div id="fb-reaction">Input Ganda: Gunakan Cubitan Jari (Kamera) atau Klik-Seret Mouse/Sentuhan Layar</div>
+      <p id="fb-desc">Masukkan 1 Bahan Pangan (kiri) dan 1 Mikroorganisme (kanan) ke Wadah Fermentasi di tengah pada suhu optimal (25°C–45°C).</p>
+    </div>
+
+    <!-- Preview Webcam -->
+    <div id="cam-box">
+      <div id="cam-status">Kamera Opsional<br>(Mouse/Touch Aktif)</div>
+      <video id="webcam" autoplay playsinline></video>
+    </div>
+  </main>
 
   <script>
-    const canvas = document.getElementById('ecoCanvas');
+    const canvas = document.getElementById('labCanvas');
     const ctx = canvas.getContext('2d');
+    const stage = document.getElementById('main-stage');
 
-    let width = canvas.width = window.innerWidth;
-    let height = canvas.height = window.innerHeight;
+    let width = canvas.width = stage.clientWidth;
+    let height = canvas.height = stage.clientHeight;
 
     window.addEventListener('resize', () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+      width = canvas.width = stage.clientWidth;
+      height = canvas.height = stage.clientHeight;
       layoutCards();
     });
 
@@ -259,485 +362,525 @@
 
     function toggleSound() {
       soundEnabled = !soundEnabled;
-      document.getElementById('sound-toggle').textContent = soundEnabled ? "🔊 Suara: Aktif" : "🔇 Suara: Mati";
+      document.getElementById('btn-sound').textContent = soundEnabled ? "🔊 Suara" : "🔇 Diam";
     }
 
-    function playTone(type) {
+    function playSound(type) {
       if (!soundEnabled) return;
       if (audioCtx.state === 'suspended') audioCtx.resume();
-
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      osc.connect(gain); gain.connect(audioCtx.destination);
       const now = audioCtx.currentTime;
 
-      if (type === 'grab') {
+      if (type === 'drop') {
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(440, now);
-        osc.frequency.exponentialRampToValueAtTime(660, now + 0.08);
-        gain.gain.setValueAtTime(0.15, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
-        osc.start(now); osc.stop(now + 0.08);
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(600, now + 0.09);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+        osc.start(now); osc.stop(now + 0.09);
       } else if (type === 'success') {
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(523.25, now); // C5
-        osc.frequency.setValueAtTime(659.25, now + 0.09); // E5
-        osc.frequency.setValueAtTime(783.99, now + 0.18); // G5
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.1);
+        osc.frequency.setValueAtTime(783.99, now + 0.2);
         gain.gain.setValueAtTime(0.2, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
-        osc.start(now); osc.stop(now + 0.35);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.38);
+        osc.start(now); osc.stop(now + 0.38);
       } else if (type === 'error') {
         osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.setValueAtTime(165, now);
         osc.frequency.linearRampToValueAtTime(110, now + 0.25);
-        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.setValueAtTime(0.16, now);
         gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
         osc.start(now); osc.stop(now + 0.25);
-      } else if (type === 'alarm') {
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(280, now);
-        osc.frequency.setValueAtTime(210, now + 0.15);
-        gain.gain.setValueAtTime(0.15, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
-        osc.start(now); osc.stop(now + 0.35);
       }
     }
 
     // ==========================================
-    // 2. DATABASE EKOSISTEM & 3 JENIS PIRAMIDA
+    // 2. DATABASE BIOTEKNOLOGI KONVENSIONAL (6 PRODUK)
     // ==========================================
-    const DATA = {
-      sawah: {
-        name: "Ekosistem Sawah",
-        decomposer: {
-          name: "Jamur & Bakteri",
-          emoji: "🍄",
-          info: "Dekomposer (Pengurai): Menguraikan bangkai dan sisa organik dari semua tingkat trofik menjadi mineral anorganik (hara) yang diserap kembali oleh akar Padi."
-        },
-        tiers: [
-          {
-            trofik: 1, level: "Trofik I (Produsen)", name: "Padi", emoji: "🌾", color: "#10b981",
-            energy: { val: "10.000 kkal", ratio: 1.0 },
-            biomass: { val: "1.200 g/m²", ratio: 1.0 },
-            number: { val: "10.000 batang", ratio: 1.0 },
-            info: "Produsen (Autotrof): Padi menangkap cahaya matahari melalui fotosintesis dan menyediakan energi dasar bagi seluruh ekosistem sawah."
-          },
-          {
-            trofik: 2, level: "Trofik II (Konsumen I)", name: "Belalang", emoji: "🦗", color: "#3b82f6",
-            energy: { val: "1.000 kkal", ratio: 0.72 },
-            biomass: { val: "240 g/m²", ratio: 0.68 },
-            number: { val: "850 ekor", ratio: 0.65 },
-            info: "Konsumen Primer (Herbivora): Belalang memakan daun padi dan meneruskan sekitar 10% energi ke tingkat berikutnya."
-          },
-          {
-            trofik: 3, level: "Trofik III (Konsumen II)", name: "Katak", emoji: "🐸", color: "#f59e0b",
-            energy: { val: "100 kkal", ratio: 0.48 },
-            biomass: { val: "45 g/m²", ratio: 0.42 },
-            number: { val: "60 ekor", ratio: 0.38 },
-            info: "Konsumen Sekunder (Karnivora I): Katak mengendalikan populasi belalang di sawah dengan menyerap 10% energi dari mangsanya."
-          },
-          {
-            trofik: 4, level: "Trofik IV (Konsumen III)", name: "Elang", emoji: "🦅", color: "#ef4444",
-            energy: { val: "10 kkal", ratio: 0.25 },
-            biomass: { val: "6 g/m²", ratio: 0.22 },
-            number: { val: "2 ekor", ratio: 0.18 },
-            info: "Konsumen Puncak: Elang menerima sisa energi terkecil (10 kkal), sehingga jumlah populasinya paling sedikit di alam."
-          }
-        ]
+    const RECIPES = [
+      {
+        id: 'tempe', productName: 'Tempe Kedelai', emoji: '🟫',
+        substrateId: 'kedelai', microbeId: 'rhizopus',
+        reaction: 'Protein Kedelai + Enzim Protease (Rhizopus) → Asam Amino + Miselium Putih',
+        desc: 'Kapang Rhizopus oryzae membentuk benang hifa putih yang mengikat biji kedelai sekaligus memecah protein kompleks menjadi asam amino yang mudah diserap tubuh.'
       },
-      laut: {
-        name: "Ekosistem Laut",
-        decomposer: {
-          name: "Bakteri Laut",
-          emoji: "🦠",
-          info: "Dekomposer Perairan: Bakteri saprofit dasar laut mendaur ulang bangkai organisme laut menjadi nutrien (nitrat & fosfat) bagi Fitoplankton."
-        },
-        tiers: [
-          {
-            trofik: 1, level: "Trofik I (Produsen)", name: "Fitoplankton", emoji: "🌿", color: "#10b981",
-            energy: { val: "10.000 kkal", ratio: 1.0 },
-            // Kasus Piramida Biomassa Terbalik di Laut!
-            biomass: { val: "4 g/m²", ratio: 0.35 },
-            number: { val: "500.000 sel", ratio: 1.0 },
-            info: "Produsen Laut: Fitoplankton berfotosintesis di permukaan laut. Uniknya, pada piramida biomassa berat keringnya kecil (4 g/m²) karena sangat cepat dimakan & cepat membelah diri."
-          },
-          {
-            trofik: 2, level: "Trofik II (Konsumen I)", name: "Zooplankton", emoji: "🦐", color: "#3b82f6",
-            energy: { val: "1.000 kkal", ratio: 0.72 },
-            biomass: { val: "21 g/m²", ratio: 0.85 },
-            number: { val: "45.000 ekor", ratio: 0.65 },
-            info: "Konsumen Primer: Zooplankton memangsa fitoplankton. Pada piramida biomassa laut, massa total zooplankton lebih besar dari fitoplankton (piramida terbalik)."
-          },
-          {
-            trofik: 3, level: "Trofik III (Konsumen II)", name: "Ikan Kecil", emoji: "🐟", color: "#f59e0b",
-            energy: { val: "100 kkal", ratio: 0.48 },
-            biomass: { val: "12 g/m²", ratio: 0.58 },
-            number: { val: "300 ekor", ratio: 0.38 },
-            info: "Konsumen Sekunder: Ikan pelagis kecil memangsa zooplankton dan menyimpan energi 100 kkal."
-          },
-          {
-            trofik: 4, level: "Trofik IV (Konsumen III)", name: "Hiu", emoji: "🦈", color: "#ef4444",
-            energy: { val: "10 kkal", ratio: 0.25 },
-            biomass: { val: "3 g/m²", ratio: 0.26 },
-            number: { val: "2 ekor", ratio: 0.18 },
-            info: "Konsumen Puncak Laut: Hiu menempati trofik tertinggi dengan energi 10 kkal dan menjaga keseimbangan populasi ikan di laut."
-          }
-        ]
+      {
+        id: 'tapai', productName: 'Tapai Singkong', emoji: '🍯',
+        substrateId: 'singkong', microbeId: 'saccharomyces',
+        reaction: 'C₆H₁₂O₆ (Glukosa) → 2 C₂H₅OH (Etanol) + 2 CO₂ + Energi (Anaerob)',
+        desc: 'Ragi Saccharomyces cerevisiae mengubah glukosa singkong menjadi alkohol (etanol) yang harum dan gas CO₂ melalui respirasi anaerob.'
+      },
+      {
+        id: 'roti', productName: 'Roti Mengembang', emoji: '🍞',
+        substrateId: 'tepung', microbeId: 'saccharomyces',
+        reaction: 'C₆H₁₂O₆ (Gula Adonan) → 2 C₂H₅OH + 2 CO₂↑ (Adonan Mengembang)',
+        desc: 'Gas CO₂ hasil fermentasi Saccharomyces cerevisiae terperangkap di dalam jaringan gluten tepung terigu sehingga adonan mengembang dan berpori empuk.'
+      },
+      {
+        id: 'yoghurt', productName: 'Yoghurt', emoji: '🥛',
+        substrateId: 'susu', microbeId: 'lactobacillus',
+        reaction: 'C₁₂H₂₂O₁₁ (Laktosa) → 4 CH₃CH(OH)COOH (Asam Laktat)',
+        desc: 'Bakteri Lactobacillus bulgaricus mengubah laktosa susu menjadi asam laktat sehingga pH turun, protein kasein menggumpal, dan rasa menjadi asam segar.'
+      },
+      {
+        id: 'nata', productName: 'Nata de Coco', emoji: '🧊',
+        substrateId: 'kelapa', microbeId: 'acetobacter',
+        reaction: 'Glukosa Air Kelapa + Acetobacter xylinum → Serat Selulosa (Pelikel Kenyal)',
+        desc: 'Bakteri Acetobacter xylinum mensintesis gula dalam air kelapa menjadi lapisan serat selulosa putih yang kenyal dan kaya serat pangan.'
+      },
+      {
+        id: 'kecap', productName: 'Kecap Manis', emoji: '🫙',
+        substrateId: 'kedelai_hitam', microbeId: 'aspergillus',
+        reaction: 'Protein & Pati Kedelai Hitam + Aspergillus wentii → Asam Amino & Gula Sederhana',
+        desc: 'Jamur Aspergillus wentii mengeluarkan enzim protease dan amilase yang menghidrolisis protein kedelai hitam menjadi cairan gurih berwarna cokelat kehitaman.'
       }
-    };
+    ];
+
+    const SUBSTRATES = [
+      { id: 'kedelai', name: 'Kedelai Kuning', emoji: '🫘', color: '#eab308' },
+      { id: 'singkong', name: 'Singkong Kukus', emoji: '🥔', color: '#f97316' },
+      { id: 'tepung', name: 'Adonan Tepung', emoji: '🌾', color: '#e2e8f0' },
+      { id: 'susu', name: 'Susu Segar', emoji: '🥛', color: '#38bdf8' },
+      { id: 'kelapa', name: 'Air Kelapa', emoji: '🥥', color: '#22d3ee' },
+      { id: 'kedelai_hitam', name: 'Kedelai Hitam', emoji: '⚫', color: '#a855f7' }
+    ];
+
+    const MICROBES = [
+      { id: 'rhizopus', name: 'Rhizopus oryzae', kingdom: 'Fungi', shape: 'hyphae', emoji: '🍄', color: '#c084fc' },
+      { id: 'saccharomyces', name: 'Saccharomyces cerevisiae', kingdom: 'Fungi', shape: 'budding', emoji: '🧫', color: '#f43f5e' },
+      { id: 'aspergillus', name: 'Aspergillus wentii', kingdom: 'Fungi', shape: 'hyphae', emoji: '🍄', color: '#fb923c' },
+      { id: 'lactobacillus', name: 'Lactobacillus bulgaricus', kingdom: 'Monera', shape: 'bacillus', emoji: '🦠', color: '#10b981' },
+      { id: 'acetobacter', name: 'Acetobacter xylinum', kingdom: 'Monera', shape: 'bacillus', emoji: '🦠', color: '#38bdf8' }
+    ];
 
     // ==========================================
     // 3. STATE APLIKASI
     // ==========================================
-    let appMode = 'learn'; // 'learn' | 'quiz'
-    let ecoKey = 'sawah';
-    let pyrType = 'energy'; // 'energy' | 'biomass' | 'number'
+    let domain = 'conventional'; // 'conventional' | 'modern'
+    let mode = 'learn';          // 'learn' | 'quiz'
+    let microbeFilter = 'all';   // 'all' | 'Fungi' | 'Monera'
+    let incubatorTemp = 35;      // 10..80 °C
+    let microscopeOn = false;
 
     let cards = [];
-    let decomposerCard = null;
-    let decomposerActive = false;
-    let extinctTrofik = null; // 1..4 jika ada spesies punah (simulasi gangguan)
-
     let grabbedCard = null;
-    let particles = [];
-    let energyFlowDots = [];
-    let handCursor = { x: -100, y: -100, isPinching: false, isFist: false, active: false };
-    let fistHoldStart = 0;
-    let fistTargetTrofik = null;
-    let lastGestureTime = 0;
+    let beakerSub = null;
+    let beakerMic = null;
+    let currentProduct = null;
+    let completedSet = new Set();
+    let journalEntries = [];
 
-    // State Kuis
+    // State Bioteknologi Modern (Rekayasa Genetika Insulin)
+    let modernStep = 0; // 0: Potong DNA, 1: Gabung Plasmid (Ligase), 2: Transformasi Bakteri, 3: Selesai
+
+    // Pointer Gabungan (Kamera + Mouse/Touch)
+    let handPointer = { x: -100, y: -100, isPinching: false, active: false };
+    let mousePointer = { x: -100, y: -100, isDown: false, active: false };
+
+    let particles = [];
+    let bubbles = [];
     let score = 0;
-    let highScore = parseInt(localStorage.getItem('ecoHighScore') || '0');
-    let timeLeft = 60;
+    let timeLeft = 90;
     let timerInterval = null;
 
-    document.getElementById('highscore-val').textContent = highScore;
-
-    function setFeedback(title, desc, borderColor = "#38bdf8") {
+    function setFeedback(title, reaction, desc, borderColor = "#34d399") {
       const box = document.getElementById('bio-feedback');
       document.getElementById('fb-title').textContent = title;
       document.getElementById('fb-title').style.color = borderColor;
+      document.getElementById('fb-reaction').textContent = reaction;
       document.getElementById('fb-desc').textContent = desc;
       box.style.borderColor = borderColor;
     }
 
     // ==========================================
-    // 4. PENGATURAN MODE, EKOSISTEM & PIRAMIDA
+    // 4. KONTROL SIDEBAR & LOGIKA PRAKTIKUM
     // ==========================================
-    function setAppMode(mode) {
-      appMode = mode;
-      document.getElementById('btn-mode-learn').classList.toggle('active', mode === 'learn');
-      document.getElementById('btn-mode-quiz').classList.toggle('quiz-active', mode === 'quiz');
-      document.getElementById('quiz-stats').style.display = mode === 'quiz' ? 'flex' : 'none';
-      resetCurrentMode();
-    }
+    function switchDomain(newDomain) {
+      domain = newDomain;
+      document.getElementById('tab-conv').classList.toggle('active', domain === 'conventional');
+      document.getElementById('tab-mod').classList.toggle('active', domain === 'modern');
+      document.getElementById('conv-controls').style.display = domain === 'conventional' ? 'block' : 'none';
+      document.getElementById('env-controls').style.display = domain === 'conventional' ? 'block' : 'none';
 
-    function setEcosystem(key) {
-      ecoKey = key;
-      document.getElementById('btn-eco-sawah').classList.toggle('active', key === 'sawah');
-      document.getElementById('btn-eco-laut').classList.toggle('active', key === 'laut');
-      resetCurrentMode();
-    }
-
-    function setPyramidType(type) {
-      pyrType = type;
-      document.getElementById('btn-pyr-energy').classList.toggle('pyr-active', type === 'energy');
-      document.getElementById('btn-pyr-biomass').classList.toggle('pyr-active', type === 'biomass');
-      document.getElementById('btn-pyr-number').classList.toggle('pyr-active', type === 'number');
-
-      const typeNames = {
-        energy: "Piramida Energi (Satuan: kkal)",
-        biomass: "Piramida Biomassa (Berat Kering: g/m²)",
-        number: "Piramida Jumlah (Populasi Individu)"
-      };
-      if (type === 'biomass' && ecoKey === 'laut') {
-        setFeedback(
-          "💡 Fenomena Piramida Biomassa Terbalik (Ekosistem Laut)",
-          "Perhatikan bentuk piramidanya! Berat kering Fitoplankton (4 g/m²) lebih kecil dibanding Zooplankton (21 g/m²) karena fitoplankton memiliki umur pendek dan laju reproduksi sangat cepat.",
-          "#fbbf24"
-        );
+      if (domain === 'modern') {
+        document.getElementById('guide-content').innerHTML = `
+          <b>Langkah Rekayasa Genetika (Insulin):</b><br>
+          1. <b>Potong DNA:</b> Klik / cubit <i>Enzim Restriksi</i> untuk memotong gen insulin & plasmid.<br>
+          2. <b>Sambung DNA:</b> Klik / cubit <i>Enzim Ligase</i> untuk menyatukan plasmid rekombinan.<br>
+          3. <b>Transformasi:</b> Masukkan plasmid ke sel <i>Bakteri E. coli</i> untuk memproduksi insulin!
+        `;
       } else {
-        setFeedback(
-          `📊 ${typeNames[type]} — ${DATA[ecoKey].name}`,
-          appMode === 'learn'
-            ? "Arahkan tangan ke salah satu tingkat piramida lalu kepalkan tangan (atau klik) untuk menguji efek domino kepunahan spesies!"
-            : "Susun seluruh organisme dan Dekomposer sebelum waktu habis!",
-          "#38bdf8"
-        );
+        document.getElementById('guide-content').innerHTML = `
+          <b>Kontrol:</b> Cubit jari di kamera <b>ATAU</b> klik-seret mouse/sentuh layar.<br>
+          • <b>Tempe:</b> Kedelai + <i>Rhizopus oryzae</i><br>
+          • <b>Tapai:</b> Singkong + <i>Saccharomyces cerevisiae</i><br>
+          • <b>Roti:</b> Tepung + <i>Saccharomyces cerevisiae</i><br>
+          • <b>Yoghurt:</b> Susu + <i>Lactobacillus bulgaricus</i><br>
+          • <b>Nata de Coco:</b> Air Kelapa + <i>Acetobacter xylinum</i><br>
+          • <b>Kecap:</b> Kedelai Hitam + <i>Aspergillus wentii</i>
+        `;
+      }
+      resetLab();
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      document.getElementById('mode-learn').classList.toggle('green-active', mode === 'learn');
+      document.getElementById('mode-quiz').classList.toggle('amber-active', mode === 'quiz');
+      document.getElementById('hud-quiz').style.display = mode === 'quiz' ? 'inline' : 'none';
+      resetLab();
+    }
+
+    function setFilter(flt) {
+      microbeFilter = flt;
+      document.getElementById('flt-all').classList.toggle('active', flt === 'all');
+      document.getElementById('flt-fungi').classList.toggle('active', flt === 'Fungi');
+      document.getElementById('flt-monera').classList.toggle('active', flt === 'Monera');
+      layoutCards();
+    }
+
+    function setTemp(val) {
+      incubatorTemp = parseInt(val);
+      document.getElementById('temp-slider').value = incubatorTemp;
+      const badge = document.getElementById('temp-badge');
+      if (incubatorTemp < 22) {
+        badge.textContent = `${incubatorTemp}°C (Terlalu Dingin)`;
+        badge.style.color = '#38bdf8';
+      } else if (incubatorTemp > 55) {
+        badge.textContent = `${incubatorTemp}°C (Terlalu Panas!)`;
+        badge.style.color = '#f43f5e';
+      } else {
+        badge.textContent = `${incubatorTemp}°C (Optimal)`;
+        badge.style.color = '#34d399';
       }
     }
 
-    function resetCurrentMode() {
+    function toggleMicroscope(forceState = null) {
+      microscopeOn = forceState !== null ? forceState : !microscopeOn;
+      const btn = document.getElementById('btn-microscope');
+      btn.textContent = microscopeOn ? "🔬 Lensa Mikroskop: AKTIF" : "🔬 Lensa Mikroskop: MATI";
+      btn.classList.toggle('active', microscopeOn);
+    }
+
+    function addJournalEntry(title, detail) {
+      if (journalEntries.some(j => j.title === title)) return;
+      journalEntries.unshift({ title, detail, time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) });
+      document.getElementById('journal-count').textContent = `${journalEntries.length} Catatan`;
+
+      const listEl = document.getElementById('journal-list');
+      listEl.innerHTML = journalEntries.map(j => `
+        <div class="journal-item">
+          <b>${j.title}</b> <span style="color:#94a3b8;">(${j.time})</span><br>
+          <span style="color:#cbd5e1;">${j.detail}</span>
+        </div>
+      `).join('');
+    }
+
+    function downloadJournal() {
+      if (journalEntries.length === 0) {
+        alert("Jurnal masih kosong! Selesaikan minimal satu percobaan terlebih dahulu.");
+        return;
+      }
+      let content = "LAPORAN PRAKTIKUM VIRTUAL BIOTEKNOLOGI - BIOLOGI KELAS 10 SMA\n";
+      content += "==============================================================\n\n";
+      journalEntries.forEach((j, i) => {
+        content += `${i + 1}. ${j.title} [${j.time}]\n   Reaksi/Proses: ${j.detail}\n\n`;
+      });
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'Jurnal_Praktikum_Bioteknologi_Kelas10.txt';
+      link.click();
+    }
+
+    function resetLab() {
       clearInterval(timerInterval);
       grabbedCard = null;
-      extinctTrofik = null;
+      beakerSub = null;
+      beakerMic = null;
+      currentProduct = null;
 
-      const eco = DATA[ecoKey];
-
-      if (appMode === 'learn') {
-        // MODE BELAJAR: Semua langsung terpasang agar siswa bisa mengeksplorasi
-        cards = eco.tiers.map(t => ({
-          ...t,
-          x: 0, y: 0, homeX: 0, homeY: 0, w: 140, h: 56,
-          placed: true,
-          isDecomposer: false
-        }));
-        decomposerActive = true;
-        decomposerCard = {
-          ...eco.decomposer,
-          x: 0, y: 0, homeX: 0, homeY: 0, w: 150, h: 60,
-          placed: true,
-          isDecomposer: true
-        };
+      if (domain === 'modern') {
+        modernStep = 0;
+        document.getElementById('hud-progress').innerHTML = `🧬 Tahap Rekayasa: <b>1 / 3</b>`;
+        setupModernCards();
         setFeedback(
-          `📖 Mode Belajar: ${eco.name}`,
-          "Semua tingkatan trofik dan Dekomposer aktif. Arahkan kursor tangan ke salah satu tingkat piramida lalu kepalkan tangan (0 jari) atau klik untuk mensimulasikan kepunahan spesies!",
-          "#34d399"
+          "🧬 Bioteknologi Modern: Teknologi Plasmid (Hormon Insulin)",
+          "Tahap 1: Pemotongan DNA menggunakan Enzim Restriksi Endonuklease",
+          "Klik atau cubit tombol '✂️ Potong dengan Enzim Restriksi' di tengah layar untuk memotong gen insulin manusia dan plasmid bakteri!",
+          "#38bdf8"
         );
-      } else {
-        // MODE KUIS: Kartu diacak di sisi kiri & timer berjalan
+        return;
+      }
+
+      completedSet.clear();
+      document.getElementById('hud-progress').innerHTML = `✅ Produk: <b>0 / 6</b>`;
+
+      const subs = mode === 'quiz' ? [...SUBSTRATES].sort(() => Math.random() - 0.5) : SUBSTRATES;
+      const mics = mode === 'quiz' ? [...MICROBES].sort(() => Math.random() - 0.5) : MICROBES;
+
+      cards = [];
+      subs.forEach(s => {
+        cards.push({ ...s, kind: 'substrate', w: 148, h: 46, x: 0, y: 0, homeX: 0, homeY: 0, done: false });
+      });
+      mics.forEach(m => {
+        cards.push({ ...m, kind: 'microbe', w: 178, h: 52, x: 0, y: 0, homeX: 0, homeY: 0, done: false });
+      });
+      layoutCards();
+
+      if (mode === 'quiz') {
         score = 0;
-        timeLeft = 60;
+        timeLeft = 90;
         document.getElementById('score-val').textContent = score;
         document.getElementById('timer-val').textContent = `${timeLeft}s`;
-        decomposerActive = false;
-
-        const allItems = [
-          ...eco.tiers.map(t => ({ ...t, isDecomposer: false })),
-          { ...eco.decomposer, isDecomposer: true }
-        ].sort(() => Math.random() - 0.5);
-
-        cards = allItems.map((item, idx) => ({
-          ...item,
-          x: 105,
-          y: 225 + idx * 72,
-          homeX: 105,
-          homeY: 225 + idx * 72,
-          w: 145,
-          h: 54,
-          placed: false
-        }));
-        decomposerCard = cards.find(c => c.isDecomposer);
-
         timerInterval = setInterval(() => {
           timeLeft--;
           document.getElementById('timer-val').textContent = `${timeLeft}s`;
           if (timeLeft <= 0) {
             clearInterval(timerInterval);
-            playTone('alarm');
-            setFeedback(
-              `⏰ Waktu Habis! Skor Akhir: ${score}`,
-              "Tekan tombol 'Reset / Pulihkan Ekosistem' di kanan atas untuk mencoba tantangan kuis lagi.",
-              "#f43f5e"
-            );
+            playSound('error');
+            setFeedback(`⏰ Waktu Habis! Skor Akhir: ${score}`, "Klik Reset Wadah untuk mencoba lagi.", "Pastikan suhu inkubator berada di rentang optimal (22°C–55°C).", "#f43f5e");
           }
         }, 1000);
-
-        setFeedback(
-          "🏆 Mode Kuis Dimulai! (60 Detik)",
-          "Cubit kartu organisme di kiri dan susun ke dalam piramida + letakkan Dekomposer di kotak kanan piramida!",
-          "#fbbf24"
-        );
+        setFeedback("🏆 Mode Kuis Praktikum (90 Detik)", "Selesaikan ke-6 produk fermentasi pada suhu inkubator yang optimal!", "Seret (dengan mouse atau cubitan jari) Bahan Pangan & Mikroba ke Wadah Fermentasi.", "#fbbf24");
+      } else {
+        setFeedback("📖 Mode Belajar: Bioteknologi Konvensional", "Gunakan Mouse/Sentuhan Layar ATAU Cubitan Jari (Kamera)", "Masukkan pasangan Bahan Pangan (kiri) dan Mikroorganisme (kanan) ke dalam Wadah Fermentasi di tengah!", "#34d399");
       }
     }
 
     function layoutCards() {
-      if (appMode === 'quiz') {
-        cards.forEach((c, idx) => {
-          c.homeX = 105;
-          c.homeY = 225 + idx * 72;
-          if (!c.placed && c !== grabbedCard) {
-            c.x = c.homeX;
-            c.y = c.homeY;
-          }
-        });
-      }
-    }
-
-    // ==========================================
-    // 5. GEOMETRI PIRAMIDA & ZONA DEKOMPOSER
-    // ==========================================
-    function getPyramidGeometry() {
-      const cx = width * 0.52;
-      const topY = 120;
-      const totalH = Math.min(410, height - 280);
-      const tierH = totalH / 4;
-      const maxW = Math.min(480, width * 0.40);
-
-      const eco = DATA[ecoKey];
-      const tiers = [];
-
-      for (let i = 0; i < 4; i++) {
-        const trofikNum = 4 - i;
-        const spec = eco.tiers.find(t => t.trofik === trofikNum);
-        const metric = spec[pyrType];
-        const y1 = topY + i * tierH;
-        const y2 = y1 + tierH - 6;
-
-        // Lebar balok mengikuti rasio jenis piramida (Energi, Biomassa, atau Jumlah)
-        let boxW = Math.max(130, metric.ratio * maxW);
-
-        // Jika terjadi gangguan ekosistem (efek domino), ubah lebar populasi secara dramatis!
-        let statusTag = "";
-        if (extinctTrofik !== null) {
-          if (trofikNum === extinctTrofik) {
-            boxW = 95;
-            statusTag = "💀 PUNAH (Gangguan)";
-          } else if (trofikNum === extinctTrofik - 1) {
-            // Mangsa langsung meledak populasinya karena predator hilang!
-            boxW = maxW * 1.18;
-            statusTag = "⚠️ POPULASI MELEDAK!";
-          } else if (trofikNum > extinctTrofik) {
-            // Predator di atasnya kelaparan & menyusut!
-            boxW = Math.max(110, boxW * 0.65);
-            statusTag = "📉 MENYUSUT (Kelaparan)";
-          }
-        }
-
-        tiers.push({
-          trofik: trofikNum,
-          spec,
-          metric,
-          cx,
-          y1,
-          y2,
-          midY: (y1 + y2) / 2,
-          w: boxW,
-          statusTag
-        });
-      }
-
-      // Kotak Zona Dekomposer di sebelah kanan piramida
-      const decompZone = {
-        x: cx + maxW * 0.68 + 60,
-        y: topY + totalH * 0.5,
-        w: 155,
-        h: 110
-      };
-
-      return { tiers, decompZone, cx, topY, totalH };
-    }
-
-    function triggerExtinction(trofikNum) {
-      if (extinctTrofik === trofikNum) {
-        extinctTrofik = null;
-        playTone('success');
-        setFeedback("✅ Ekosistem Dipulihkan", "Keseimbangan rantai makanan kembali normal.", "#34d399");
+      if (domain === 'modern') {
+        setupModernCards();
         return;
       }
+      let sIdx = 0, mIdx = 0;
+      const startY = 125;
+      const gapS = Math.min(64, (height - 290) / 6);
+      const gapM = Math.min(72, (height - 290) / 5);
 
-      extinctTrofik = trofikNum;
-      playTone('alarm');
-      const victim = DATA[ecoKey].tiers.find(t => t.trofik === trofikNum);
-      const prey = DATA[ecoKey].tiers.find(t => t.trofik === trofikNum - 1);
-      const pred = DATA[ecoKey].tiers.find(t => t.trofik === trofikNum + 1);
-
-      let msg = `Jika ${victim.name} (Trofik ${trofikNum}) punah: `;
-      if (prey) msg += `populasi ${prey.name} akan MELEDAK tak terkendali sehingga menghabiskan sumber makanannya. `;
-      if (pred) msg += `Sementara populasi ${pred.name} akan MENYUSUT drastis karena kehilangan sumber energi.`;
-      if (!prey && pred) msg += `Seluruh tingkat trofik di atasnya akan runtuh karena Produsen adalah satu-satunya pintu masuk energi ekosistem!`;
-
-      setFeedback(`⚠️ Simulasi Gangguan: ${victim.name} Punah!`, msg, "#f43f5e");
+      cards.forEach(c => {
+        if (c.kind === 'substrate') {
+          c.visible = true;
+          c.homeX = 95;
+          c.homeY = startY + sIdx * gapS;
+          sIdx++;
+        } else {
+          c.visible = (microbeFilter === 'all' || c.kingdom === microbeFilter);
+          c.homeX = width - 108;
+          c.homeY = startY + mIdx * gapM;
+          if (c.visible) mIdx++;
+        }
+        if (c !== grabbedCard) {
+          c.x = c.homeX;
+          c.y = c.homeY;
+        }
+      });
     }
 
-    function spawnParticles(x, y, color) {
-      for (let i = 0; i < 25; i++) {
+    function setupModernCards() {
+      cards = [];
+      const cx = width * 0.5;
+      const cy = height * 0.44;
+      if (modernStep === 0) {
+        cards.push({ id: 'cut', kind: 'action', name: '✂️ Potong dengan Enzim Restriksi', x: cx, y: cy + 125, homeX: cx, homeY: cy + 125, w: 250, h: 48, visible: true, color: '#38bdf8' });
+      } else if (modernStep === 1) {
+        cards.push({ id: 'ligase', kind: 'action', name: '🔗 Sambung dengan Enzim Ligase', x: cx, y: cy + 125, homeX: cx, homeY: cy + 125, w: 250, h: 48, visible: true, color: '#34d399' });
+      } else if (modernStep === 2) {
+        cards.push({ id: 'transform', kind: 'action', name: '🦠 Masukkan ke Bakteri E. coli', x: cx, y: cy + 125, homeX: cx, homeY: cy + 125, w: 250, h: 48, visible: true, color: '#c084fc' });
+      }
+    }
+
+    function advanceModernStep() {
+      playSound('success');
+      spawnBurst(width * 0.5, height * 0.44, '#38bdf8');
+      modernStep++;
+      document.getElementById('hud-progress').innerHTML = `🧬 Tahap Rekayasa: <b>${Math.min(3, modernStep + 1)} / 3</b>`;
+
+      if (modernStep === 1) {
+        setFeedback(
+          "Tahap 2: Penyambungan Gen (DNA Rekombinan)",
+          "Enzim DNA Ligase membentuk ikatan fosfodiester antar ujung lengket (sticky ends)",
+          "Klik atau cubit tombol '🔗 Sambung dengan Enzim Ligase' untuk menyisipkan gen insulin manusia ke dalam cincin plasmid bakteri!",
+          "#34d399"
+        );
+      } else if (modernStep === 2) {
+        setFeedback(
+          "Tahap 3: Transformasi ke Sel Inang (Bakteri)",
+          "Plasmid rekombinan dimasukkan ke sel Escherichia coli melalui kejutan suhu",
+          "Klik atau cubit tombol '🦠 Masukkan ke Bakteri E. coli' agar bakteri memperbanyak diri dan menghasilkan hormon insulin!",
+          "#c084fc"
+        );
+      } else if (modernStep === 3) {
+        addJournalEntry("🧬 Insulin Rekombinan (Bioteknologi Modern)", "Gen Insulin + Plasmid E. coli (Restriksi → Ligase → Transformasi)");
+        setFeedback(
+          "🎉 Berhasil! Produksi Hormon Insulin Skala Massal",
+          "Bakteri E. coli transgenik kini membelah diri dan mensintesis hormon insulin manusia secara murni",
+          "Ini adalah contoh utama Bioteknologi Modern (Rekayasa Genetika / DNA Rekombinan) yang membantu penderita Diabetes Melitus.",
+          "#fbbf24"
+        );
+      }
+      setupModernCards();
+    }
+
+    function getBeakerRect() {
+      return { x: width * 0.49, y: height * 0.42, w: 205, h: 205 };
+    }
+
+    function spawnBurst(x, y, color) {
+      for (let i = 0; i < 28; i++) {
         const a = Math.random() * Math.PI * 2;
         const s = Math.random() * 5 + 2;
         particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, alpha: 1, color });
       }
     }
 
-    // Evaluasi pelepasan kartu pada Mode Kuis
-    function evaluateQuizDrop(card) {
-      if (timeLeft <= 0) return;
-      const { tiers, decompZone } = getPyramidGeometry();
+    function evaluateDrop(card) {
+      if (domain === 'modern') {
+        advanceModernStep();
+        return;
+      }
+      if (mode === 'quiz' && timeLeft <= 0) {
+        card.x = card.homeX; card.y = card.homeY;
+        return;
+      }
 
-      // 1. Cek jika kartu Dekomposer
-      if (card.isDecomposer) {
-        if (Math.abs(card.x - decompZone.x) < decompZone.w / 2 + 25 && Math.abs(card.y - decompZone.y) < decompZone.h / 2 + 25) {
-          card.placed = true;
-          decomposerActive = true;
-          score += 100;
-          updateScore();
-          playTone('success');
-          spawnParticles(decompZone.x, decompZone.y, '#c084fc');
-          setFeedback(`✅ Benar! ${card.name}`, card.info, "#c084fc");
-          checkQuizComplete();
-          return;
+      const b = getBeakerRect();
+      const inside = Math.abs(card.x - b.x) < b.w / 2 + 25 && Math.abs(card.y - b.y) < b.h / 2 + 25;
+
+      if (inside) {
+        if (currentProduct) {
+          currentProduct = null;
+          beakerSub = null;
+          beakerMic = null;
         }
-      } else {
-        // 2. Cek tingkat piramida
-        for (let t of tiers) {
-          if (card.y >= t.y1 && card.y <= t.y2 && Math.abs(card.x - t.cx) <= t.w / 2 + 25) {
-            if (card.trofik === t.trofik) {
-              card.placed = true;
-              score += 100;
-              updateScore();
-              playTone('success');
-              spawnParticles(t.cx, t.midY, card.color);
-              setFeedback(`✅ Tepat! ${card.name} — ${t.spec.level}`, card.info, "#34d399");
-              checkQuizComplete();
-              return;
-            } else {
-              score = Math.max(0, score - 25);
-              updateScore();
-              playTone('error');
-              setFeedback(
-                `❌ Salah Tingkat Trofik! (-25 Poin)`,
-                `${card.name} bukan berada di ${t.spec.level}. Perhatikan urutan makan dan dimakan!`,
-                "#f43f5e"
-              );
-              break;
-            }
+
+        if (card.kind === 'substrate') beakerSub = card;
+        else beakerMic = card;
+        playSound('drop');
+
+        if (beakerSub && beakerMic) {
+          // 1. Cek Suhu Inkubator Terlebih Dahulu!
+          if (incubatorTemp < 22 || incubatorTemp > 55) {
+            playSound('error');
+            const reason = incubatorTemp > 55
+              ? `Suhu terlalu tinggi (${incubatorTemp}°C)! Enzim mikroorganisme mengalami DENATURASI (rusak) sehingga mikroba mati.`
+              : `Suhu terlalu rendah (${incubatorTemp}°C)! Mikroorganisme berada dalam fase DORMAN (tidak aktif membelah).`;
+            setFeedback(`🌡️ Fermentasi Gagal Akibat Suhu Ekstrem!`, "Atur suhu inkubator di sidebar (atau tangan kiri) ke rentang optimal 25°C–45°C", reason, "#f43f5e");
+            beakerSub = null; beakerMic = null;
+            card.x = card.homeX; card.y = card.homeY;
+            return;
           }
+
+          // 2. Cek Kecocokan Substrat + Mikroorganisme
+          const match = RECIPES.find(r => r.substrateId === beakerSub.id && r.microbeId === beakerMic.id);
+          if (match) {
+            currentProduct = match;
+            completedSet.add(match.id);
+            beakerSub.done = true;
+            document.getElementById('hud-progress').innerHTML = `✅ Produk: <b>${completedSet.size} / 6</b>`;
+
+            if (mode === 'quiz') {
+              score += 100;
+              document.getElementById('score-val').textContent = score;
+            }
+
+            playSound('success');
+            spawnBurst(b.x, b.y, '#34d399');
+            addJournalEntry(`${match.emoji} ${match.productName} (${incubatorTemp}°C)`, match.reaction);
+            setFeedback(`✅ Berhasil: ${match.emoji} ${match.productName}!`, match.reaction, match.desc, "#34d399");
+
+            if (completedSet.size === 6 && mode === 'quiz') {
+              clearInterval(timerInterval);
+              const bonus = timeLeft * 3;
+              score += bonus;
+              document.getElementById('score-val').textContent = score;
+              setFeedback(`🎉 Praktikum Selesai! Skor Total: ${score} (+${bonus} Bonus Waktu)`, "Seluruh 6 produk bioteknologi konvensional berhasil dibuat!", "Kamu bisa mengunduh catatan praktikum melalui tombol 'Unduh Laporan' di bagian bawah sidebar.", "#fbbf24");
+            }
+          } else {
+            playSound('error');
+            if (mode === 'quiz') {
+              score = Math.max(0, score - 20);
+              document.getElementById('score-val').textContent = score;
+            }
+            setFeedback(`❌ Kombinasi Salah: ${beakerSub.name} + ${beakerMic.name}`, "Mikroorganisme tersebut tidak memiliki enzim yang sesuai untuk substrat ini!", "Cek panduan di sidebar kiri untuk melihat pasangan mikroba yang tepat.", "#f43f5e");
+            beakerSub = null; beakerMic = null;
+          }
+        } else {
+          const need = beakerSub ? "Mikroorganisme (kanan)" : "Bahan Pangan (kiri)";
+          setFeedback(`🧪 Wadah Terisi: ${card.emoji} ${card.name}`, `Menunggu pasangan ${need} pada suhu ${incubatorTemp}°C...`, "Masukkan pasangannya ke dalam wadah fermentasi di tengah layar!", "#38bdf8");
         }
       }
+
       card.x = card.homeX;
       card.y = card.homeY;
     }
 
-    function updateScore() {
-      document.getElementById('score-val').textContent = score;
-      if (score > highScore) {
-        highScore = score;
-        localStorage.setItem('ecoHighScore', highScore);
-        document.getElementById('highscore-val').textContent = highScore;
-      }
+    // ==========================================
+    // 5. INPUT MOUSE & SENTUHAN LAYAR (MANUAL)
+    // ==========================================
+    function getCanvasCoords(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: clientX - rect.left, y: clientY - rect.top };
     }
 
-    function checkQuizComplete() {
-      if (cards.every(c => c.placed)) {
-        clearInterval(timerInterval);
-        const bonus = timeLeft * 5;
-        score += bonus;
-        updateScore();
-        setFeedback(
-          `🎉 Kuis Selesai! Skor Total: ${score} (Bonus Waktu +${bonus})`,
-          "Kamu berhasil menyusun seluruh piramida ekologi beserta siklus dekomposer! Sekarang kamu juga bisa mengepalkan tangan di atas tingkat piramida untuk menguji simulasi kepunahan.",
-          "#34d399"
-        );
-      }
-    }
-
-    // Dukungan klik mouse cadangan untuk simulasi kepunahan
-    canvas.addEventListener('click', (e) => {
-      const { tiers } = getPyramidGeometry();
-      for (let t of tiers) {
-        const isFilled = cards.some(c => !c.isDecomposer && c.trofik === t.trofik && c.placed);
-        if (isFilled && e.clientY >= t.y1 && e.clientY <= t.y2 && Math.abs(e.clientX - t.cx) <= t.w / 2) {
-          triggerExtinction(t.trofik);
+    function onPointerDown(x, y) {
+      mousePointer = { x, y, isDown: true, active: true };
+      for (let c of cards) {
+        if (!c.visible || c.done) continue;
+        if (Math.abs(x - c.x) < c.w / 2 + 8 && Math.abs(y - c.y) < c.h / 2 + 8) {
+          if (c.kind === 'action') {
+            advanceModernStep();
+            return;
+          }
+          grabbedCard = c;
           break;
         }
       }
-    });
+    }
 
-    resetCurrentMode();
+    function onPointerMove(x, y) {
+      mousePointer.x = x;
+      mousePointer.y = y;
+      if (grabbedCard && mousePointer.isDown) {
+        grabbedCard.x = x;
+        grabbedCard.y = y;
+      }
+    }
+
+    function onPointerUp() {
+      mousePointer.isDown = false;
+      if (grabbedCard) {
+        evaluateDrop(grabbedCard);
+        grabbedCard = null;
+      }
+    }
+
+    canvas.addEventListener('mousedown', e => { const p = getCanvasCoords(e.clientX, e.clientY); onPointerDown(p.x, p.y); });
+    window.addEventListener('mousemove', e => { const p = getCanvasCoords(e.clientX, e.clientY); onPointerMove(p.x, p.y); });
+    window.addEventListener('mouseup', onPointerUp);
+
+    canvas.addEventListener('touchstart', e => {
+      e.preventDefault();
+      const t = e.touches[0];
+      const p = getCanvasCoords(t.clientX, t.clientY);
+      onPointerDown(p.x, p.y);
+    }, { passive: false });
+    window.addEventListener('touchmove', e => {
+      if (!mousePointer.isDown) return;
+      const t = e.touches[0];
+      const p = getCanvasCoords(t.clientX, t.clientY);
+      onPointerMove(p.x, p.y);
+    }, { passive: false });
+    window.addEventListener('touchend', onPointerUp);
+
+    resetLab();
 
     // ==========================================
-    // 6. MEDIAPIPE HANDS & DETEKSI GESTUR
+    // 6. MEDIAPIPE HANDS (1 & 2 TANGAN)
     // ==========================================
     const videoElement = document.getElementById('webcam');
     const camStatus = document.getElementById('cam-status');
@@ -747,7 +890,7 @@
     });
 
     hands.setOptions({
-      maxNumHands: 1,
+      maxNumHands: 2,
       modelComplexity: 1,
       minDetectionConfidence: 0.7,
       minTrackingConfidence: 0.7
@@ -755,95 +898,79 @@
 
     function countFingers(lm) {
       let count = 0;
-      const tips = [8, 12, 16, 20];
-      const pips = [6, 10, 14, 18];
-      for (let i = 0; i < 4; i++) {
-        if (lm[tips[i]].y < lm[pips[i]].y) count++;
-      }
+      const tips = [8, 12, 16, 20], pips = [6, 10, 14, 18];
+      for (let i = 0; i < 4; i++) if (lm[tips[i]].y < lm[pips[i]].y) count++;
       if (Math.hypot(lm[4].x - lm[17].x, lm[4].y - lm[17].y) > 0.25) count++;
       return count;
     }
+
+    let lastGestureTime = 0;
 
     hands.onResults((results) => {
       camStatus.style.display = 'none';
 
       if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
-        const lm = results.multiHandLandmarks[0];
-        const thumb = lm[4];
-        const index = lm[8];
+        // Jika ada 2 tangan: Tangan dengan posisi layar kiri (x > 0.5 di raw video) mengatur Suhu Inkubator
+        let primaryHand = results.multiHandLandmarks[0];
+        if (results.multiHandLandmarks.length === 2 && domain === 'conventional') {
+          const h0 = results.multiHandLandmarks[0];
+          const h1 = results.multiHandLandmarks[1];
+          // Karena kamera di-mirror, raw x > 0.5 adalah sisi kiri layar pengguna
+          const leftScreenHand = h0[9].x > h1[9].x ? h0 : h1;
+          primaryHand = h0[9].x > h1[9].x ? h1 : h0;
 
+          // Petakan ketinggian sumbu Y tangan kiri (0.2 s/d 0.8) ke suhu (80°C s/d 10°C)
+          const normY = Math.max(0, Math.min(1, (leftScreenHand[9].y - 0.2) / 0.6));
+          const newTemp = Math.round(80 - normY * 70);
+          setTemp(newTemp);
+        }
+
+        const thumb = primaryHand[4];
+        const index = primaryHand[8];
         const midX = (1 - (thumb.x + index.x) / 2) * width;
         const midY = ((thumb.y + index.y) / 2) * height;
         const pinchDist = Math.hypot(thumb.x - index.x, thumb.y - index.y);
-        const fingers = countFingers(lm);
+        const fingers = countFingers(primaryHand);
+        const isPinching = pinchDist < 0.055;
 
-        const isPinching = pinchDist < 0.055 && fingers <= 2;
-        const isFist = fingers === 0 && pinchDist < 0.08;
+        handPointer = { x: midX, y: midY, isPinching, active: true };
 
-        handCursor = { x: midX, y: midY, isPinching, isFist, active: true };
+        // Gestur 5 jari terbuka lebar untuk toggle Lensa Mikroskop
+        const now = Date.now();
+        if (domain === 'conventional' && fingers === 5 && pinchDist > 0.12 && now - lastGestureTime > 900) {
+          toggleMicroscope();
+          lastGestureTime = now;
+        }
 
-        // A. Logika Pinch-to-Drag Kartu (Mode Kuis)
-        if (appMode === 'quiz') {
-          if (isPinching && !isFist) {
+        if (!mousePointer.isDown) {
+          if (isPinching) {
             if (!grabbedCard) {
               for (let c of cards) {
-                if (!c.placed && Math.abs(midX - c.x) < c.w / 2 + 15 && Math.abs(midY - c.y) < c.h / 2 + 15) {
+                if (!c.visible || c.done) continue;
+                if (Math.abs(midX - c.x) < c.w / 2 + 16 && Math.abs(midY - c.y) < c.h / 2 + 16) {
+                  if (c.kind === 'action' && now - lastGestureTime > 700) {
+                    advanceModernStep();
+                    lastGestureTime = now;
+                    return;
+                  }
                   grabbedCard = c;
-                  playTone('grab');
                   break;
                 }
               }
             }
             if (grabbedCard) {
-              grabbedCard.x += (midX - grabbedCard.x) * 0.4;
-              grabbedCard.y += (midY - grabbedCard.y) * 0.4;
+              grabbedCard.x += (midX - grabbedCard.x) * 0.42;
+              grabbedCard.y += (midY - grabbedCard.y) * 0.42;
             }
           } else if (grabbedCard) {
-            evaluateQuizDrop(grabbedCard);
+            evaluateDrop(grabbedCard);
             grabbedCard = null;
           }
         }
-
-        // B. Logika Ganti Jenis Piramida (Angkat 1, 2, atau 3 Jari saat tidak mencubit)
-        const now = Date.now();
-        if (!grabbedCard && pinchDist > 0.09 && now - lastGestureTime > 650) {
-          if (fingers === 1 && pyrType !== 'energy') { setPyramidType('energy'); lastGestureTime = now; }
-          else if (fingers === 2 && pyrType !== 'biomass') { setPyramidType('biomass'); lastGestureTime = now; }
-          else if (fingers === 3 && pyrType !== 'number') { setPyramidType('number'); lastGestureTime = now; }
-        }
-
-        // C. Logika Simulasi Gangguan Ekosistem (Kepalkan Tangan di atas tingkat piramida)
-        if (isFist && !grabbedCard) {
-          const { tiers } = getPyramidGeometry();
-          let hoveredTrofik = null;
-          for (let t of tiers) {
-            const isFilled = cards.some(c => !c.isDecomposer && c.trofik === t.trofik && c.placed);
-            if (isFilled && midY >= t.y1 && midY <= t.y2 && Math.abs(midX - t.cx) <= t.w / 2) {
-              hoveredTrofik = t.trofik;
-              break;
-            }
-          }
-          if (hoveredTrofik !== null) {
-            if (fistTargetTrofik !== hoveredTrofik) {
-              fistTargetTrofik = hoveredTrofik;
-              fistHoldStart = now;
-            } else if (now - fistHoldStart > 850) {
-              triggerExtinction(hoveredTrofik);
-              fistTargetTrofik = null;
-              fistHoldStart = 0;
-            }
-          } else {
-            fistTargetTrofik = null;
-          }
-        } else {
-          fistTargetTrofik = null;
-        }
-
       } else {
-        handCursor.active = false;
-        fistTargetTrofik = null;
-        if (grabbedCard) {
-          evaluateQuizDrop(grabbedCard);
+        handPointer.active = false;
+        if (grabbedCard && !mousePointer.isDown) {
+          evaluateDrop(grabbedCard);
           grabbedCard = null;
         }
       }
@@ -858,165 +985,246 @@
     // ==========================================
     // 7. RENDER LOOP CANVAS (60 FPS)
     // ==========================================
+    function drawMicroscopeView(cx, cy, microbe) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 82, 0, Math.PI * 2);
+      ctx.fillStyle = '#020617';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#38bdf8';
+      ctx.stroke();
+      ctx.clip();
+
+      const t = Date.now() * 0.002;
+      ctx.strokeStyle = microbe ? microbe.color : '#34d399';
+      ctx.fillStyle = microbe ? microbe.color : '#34d399';
+
+      if (!microbe) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText("Masukkan mikroba", cx, cy - 4);
+        ctx.fillText("untuk mengamati", cx, cy + 12);
+      } else if (microbe.shape === 'hyphae') {
+        // Gambar benang hifa bercabang (Jamur Rhizopus / Aspergillus)
+        ctx.lineWidth = 3;
+        for (let i = -2; i <= 2; i++) {
+          ctx.beginPath();
+          ctx.moveTo(cx - 70, cy + i * 22);
+          ctx.quadraticCurveTo(cx, cy + i * 15 + Math.sin(t + i) * 10, cx + 70, cy + i * 26);
+          ctx.stroke();
+          // Sporangium bulat di ujung
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(i) * 35, cy + i * 18, 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (microbe.shape === 'budding') {
+        // Gambar sel oval bertunas (Ragi Saccharomyces)
+        for (let i = 0; i < 7; i++) {
+          const px = cx + Math.cos(t * 0.5 + i) * 38;
+          const py = cy + Math.sin(t * 0.6 + i * 1.3) * 38;
+          ctx.beginPath(); ctx.ellipse(px, py, 13, 9, i, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(px + 12, py - 5, 6, 0, Math.PI * 2); ctx.fill();
+        }
+      } else {
+        // Gambar bakteri bentuk batang / basil (Lactobacillus / Acetobacter)
+        for (let i = 0; i < 9; i++) {
+          const px = cx + Math.cos(t * 0.7 + i * 0.9) * 42;
+          const py = cy + Math.sin(t * 0.5 + i * 1.1) * 42;
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(t + i);
+          ctx.beginPath();
+          ctx.roundRect(-12, -4, 24, 8, 4);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 11px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText("🔬 Pembesaran 1000x", cx, cy + 98);
+    }
+
+    function drawModernGeneticScene() {
+      const cx = width * 0.5;
+      const cy = height * 0.42;
+
+      // Gambar Plasmid Sirkuler (Kiri) & Gen Insulin Manusia (Kanan)
+      ctx.lineWidth = 6;
+      if (modernStep === 0) {
+        // Plasmid Utuh
+        ctx.beginPath(); ctx.arc(cx - 110, cy - 20, 62, 0, Math.PI * 2);
+        ctx.strokeStyle = '#38bdf8'; ctx.stroke();
+        ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 12px Segoe UI'; ctx.textAlign = 'center';
+        ctx.fillText("Plasmid Bakteri", cx - 110, cy + 62);
+
+        // Kromosom Manusia
+        ctx.beginPath(); ctx.moveTo(cx + 110, cy - 80); ctx.lineTo(cx + 110, cy + 40);
+        ctx.strokeStyle = '#f43f5e'; ctx.stroke();
+        ctx.fillStyle = '#f43f5e';
+        ctx.fillText("Gen Insulin Manusia", cx + 110, cy + 62);
+      } else if (modernStep === 1) {
+        // Plasmid Terpotong (Terbuka) + Potongan Gen Insulin siap digabung
+        ctx.beginPath(); ctx.arc(cx - 90, cy - 20, 62, 0.4, Math.PI * 2 - 0.4);
+        ctx.strokeStyle = '#38bdf8'; ctx.stroke();
+
+        ctx.beginPath(); ctx.moveTo(cx + 40, cy - 55); ctx.lineTo(cx + 40, cy + 15);
+        ctx.strokeStyle = '#f43f5e'; ctx.stroke();
+        ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 12px Segoe UI'; ctx.textAlign = 'center';
+        ctx.fillText("Ujung Lengket (Sticky Ends) Siap Disambung!", cx, cy + 65);
+      } else if (modernStep === 2) {
+        // Plasmid Rekombinan Utuh (Gabungan Biru + Merah) + Sel Bakteri
+        ctx.beginPath(); ctx.arc(cx - 100, cy - 20, 58, 0.45, Math.PI * 2 - 0.45);
+        ctx.strokeStyle = '#38bdf8'; ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx - 100, cy - 20, 58, -0.45, 0.45);
+        ctx.strokeStyle = '#f43f5e'; ctx.stroke();
+        ctx.fillStyle = '#34d399'; ctx.font = 'bold 12px Segoe UI'; ctx.textAlign = 'center';
+        ctx.fillText("Plasmid Rekombinan", cx - 100, cy + 58);
+
+        // Sel Bakteri E. coli
+        ctx.beginPath(); ctx.roundRect(cx + 45, cy - 65, 140, 90, 45);
+        ctx.strokeStyle = '#10b981'; ctx.stroke();
+        ctx.fillStyle = '#10b981';
+        ctx.fillText("Sel Inang E. coli", cx + 115, cy + 58);
+      } else {
+        // Bakteri Transgenik Menghasilkan Insulin!
+        ctx.beginPath(); ctx.roundRect(cx - 95, cy - 75, 190, 110, 55);
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.2)'; ctx.fill();
+        ctx.strokeStyle = '#34d399'; ctx.stroke();
+
+        ctx.beginPath(); ctx.arc(cx - 35, cy - 20, 26, 0.45, Math.PI * 2 - 0.45);
+        ctx.strokeStyle = '#38bdf8'; ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx - 35, cy - 20, 26, -0.45, 0.45);
+        ctx.strokeStyle = '#f43f5e'; ctx.stroke();
+
+        ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 14px Segoe UI'; ctx.textAlign = 'center';
+        ctx.fillText("💉 Hormon Insulin", cx + 35, cy - 15);
+        ctx.fillStyle = '#34d399'; ctx.font = '12px Segoe UI';
+        ctx.fillText("Bakteri Transgenik Aktif", cx, cy + 58);
+      }
+    }
+
     function draw() {
       ctx.clearRect(0, 0, width, height);
 
-      // Grid Latar Belakang
-      ctx.strokeStyle = 'rgba(52, 211, 153, 0.05)';
+      // Grid Latar Belakang Lab
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.045)';
       ctx.lineWidth = 1;
-      for (let x = 0; x < width; x += 45) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
-      }
-      for (let y = 0; y < height; y += 45) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
-      }
+      for (let x = 0; x < width; x += 45) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke(); }
+      for (let y = 0; y < height; y += 45) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
 
-      const { tiers, decompZone, cx, topY, totalH } = getPyramidGeometry();
-
-      // 1. Gambar Zona Dekomposer & Siklus Nutrisi
-      ctx.beginPath();
-      ctx.roundRect(decompZone.x - decompZone.w / 2, decompZone.y - decompZone.h / 2, decompZone.w, decompZone.h, 14);
-      ctx.fillStyle = decomposerActive ? 'rgba(168, 85, 247, 0.2)' : 'rgba(30, 41, 59, 0.6)';
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = decomposerActive ? '#c084fc' : 'rgba(148, 163, 184, 0.4)';
-      ctx.stroke();
-
-      if (decomposerActive && decomposerCard) {
-        ctx.fillStyle = '#e9d5ff';
-        ctx.font = 'bold 14px Segoe UI, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(`${decomposerCard.emoji} ${decomposerCard.name}`, decompZone.x, decompZone.y - 8);
-        ctx.fillStyle = '#c084fc';
-        ctx.font = '11px Segoe UI, sans-serif';
-        ctx.fillText("♻️ Siklus Hara Aktif", decompZone.x, decompZone.y + 14);
-
-        // Garis siklus ungu kembali ke Produsen (dasar piramida)
-        const baseTier = tiers[3];
-        ctx.beginPath();
-        ctx.setLineDash([5, 5]);
-        ctx.moveTo(decompZone.x, decompZone.y + decompZone.h / 2);
-        ctx.lineTo(decompZone.x, baseTier.midY);
-        ctx.lineTo(baseTier.cx + baseTier.w / 2 + 8, baseTier.midY);
-        ctx.strokeStyle = '#c084fc';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.setLineDash([]);
+      if (domain === 'modern') {
+        drawModernGeneticScene();
       } else {
-        ctx.fillStyle = 'rgba(148, 163, 184, 0.6)';
-        ctx.font = '12px Segoe UI, sans-serif';
+        // Label Rak Kiri & Kanan
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 12px Segoe UI, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText("Kotak Pengurai", decompZone.x, decompZone.y - 6);
-        ctx.fillText("(Dekomposer)", decompZone.x, decompZone.y + 12);
-      }
+        ctx.fillText("📦 BAHAN PANGAN", 95, 92);
+        ctx.fillText("🔬 MIKROORGANISME", width - 108, 92);
 
-      // 2. Gambar 4 Tingkat Piramida Ekologi
-      for (let t of tiers) {
-        const matched = cards.find(c => !c.isDecomposer && c.trofik === t.trofik && c.placed);
-        const isExtinct = (extinctTrofik === t.trofik);
-        const isBooming = (extinctTrofik !== null && t.trofik === extinctTrofik - 1);
+        // Gambar Wadah Fermentasi
+        const b = getBeakerRect();
+        const bx = b.x - b.w / 2;
+        const by = b.y - b.h / 2;
+
+        if (beakerSub || currentProduct) {
+          ctx.fillStyle = currentProduct ? 'rgba(16, 185, 129, 0.24)' : 'rgba(56, 189, 248, 0.16)';
+          ctx.beginPath();
+          ctx.roundRect(bx + 6, by + 55, b.w - 12, b.h - 61, [0, 0, 16, 16]);
+          ctx.fill();
+        }
 
         ctx.beginPath();
-        ctx.roundRect(t.cx - t.w / 2, t.y1, t.w, t.y2 - t.y1, 10);
-
-        if (isExtinct) {
-          ctx.fillStyle = 'rgba(127, 29, 29, 0.65)';
-          ctx.strokeStyle = '#ef4444';
-        } else if (isBooming) {
-          ctx.fillStyle = 'rgba(180, 83, 9, 0.45)';
-          ctx.strokeStyle = '#f59e0b';
-        } else if (matched) {
-          ctx.fillStyle = `${t.spec.color}33`;
-          ctx.strokeStyle = t.spec.color;
-        } else {
-          ctx.fillStyle = 'rgba(30, 41, 59, 0.65)';
-          ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
-        }
-        ctx.fill();
-        ctx.lineWidth = 2.5;
+        ctx.moveTo(bx - 8, by); ctx.lineTo(bx, by + 14);
+        ctx.lineTo(bx, by + b.h - 18); ctx.quadraticCurveTo(bx, by + b.h, bx + 18, by + b.h);
+        ctx.lineTo(bx + b.w - 18, by + b.h); ctx.quadraticCurveTo(bx + b.w, by + b.h, bx + b.w, by + b.h - 18);
+        ctx.lineTo(bx + b.w, by + 14); ctx.lineTo(bx + b.w + 8, by);
+        ctx.strokeStyle = currentProduct ? '#34d399' : (incubatorTemp > 55 ? '#f43f5e' : '#38bdf8');
+        ctx.lineWidth = 4;
         ctx.stroke();
 
-        // Label Trofik Kiri
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = 'bold 11.5px Segoe UI, sans-serif';
-        ctx.textAlign = 'right';
-        ctx.fillText(t.spec.level, t.cx - t.w / 2 - 12, t.midY + 4);
-
-        // Isi Kotak Piramida
-        if (matched) {
-          ctx.fillStyle = isExtinct ? '#fca5a5' : '#ffffff';
-          ctx.font = 'bold 14.5px Segoe UI, sans-serif';
-          ctx.textAlign = 'center';
-          const mainLabel = `${matched.emoji} ${matched.name} • ${t.metric.val}`;
-          ctx.fillText(mainLabel, t.cx, t.statusTag ? t.midY - 4 : t.midY + 5);
-
-          if (t.statusTag) {
-            ctx.fillStyle = isExtinct ? '#f87171' : '#fbbf24';
-            ctx.font = 'bold 11px Segoe UI, sans-serif';
-            ctx.fillText(t.statusTag, t.cx, t.midY + 14);
-          }
-
-          // Indikator Aliran 10% pada Mode Energi
-          if (pyrType === 'energy' && t.trofik < 4 && !isExtinct) {
-            ctx.fillStyle = '#34d399';
-            ctx.font = 'bold 10.5px Segoe UI, sans-serif';
-            ctx.fillText("⬆️ 10% energi naik", t.cx, t.y1 - 2);
-          }
+        // Info di Dalam Wadah
+        ctx.textAlign = 'center';
+        if (currentProduct) {
+          ctx.font = '42px Segoe UI, sans-serif';
+          ctx.fillText(currentProduct.emoji, b.x, b.y - 6);
+          ctx.fillStyle = '#34d399';
+          ctx.font = 'bold 15px Segoe UI, sans-serif';
+          ctx.fillText(currentProduct.productName, b.x, b.y + 30);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '11px Segoe UI, sans-serif';
+          ctx.fillText(`Suhu Inkubasi: ${incubatorTemp}°C`, b.x, b.y + 48);
         } else {
-          ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
-          ctx.font = '12.5px Segoe UI, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(`Letakkan Organisme (${t.metric.val})`, t.cx, t.midY + 4);
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = 'bold 11.5px Segoe UI, sans-serif';
+          ctx.fillText(`WADAH FERMENTASI (${incubatorTemp}°C)`, b.x, by - 10);
+
+          ctx.fillStyle = beakerSub ? '#fbbf24' : 'rgba(148, 163, 184, 0.5)';
+          ctx.font = 'bold 13px Segoe UI, sans-serif';
+          ctx.fillText(beakerSub ? `${beakerSub.emoji} ${beakerSub.name}` : "[ + Bahan Pangan ]", b.x, b.y - 10);
+
+          ctx.fillStyle = '#64748b';
+          ctx.fillText("+", b.x, b.y + 12);
+
+          ctx.fillStyle = beakerMic ? '#34d399' : 'rgba(148, 163, 184, 0.5)';
+          ctx.fillText(beakerMic ? `${beakerMic.emoji} ${beakerMic.name}` : "[ + Mikroba ]", b.x, b.y + 34);
+        }
+
+        // Lensa Mikroskop Virtual jika aktif
+        if (microscopeOn) {
+          drawMicroscopeView(b.x + b.w / 2 + 105, b.y, beakerMic);
+        }
+
+        // Gelembung CO2 Fermentasi
+        if (currentProduct && Math.random() < 0.28) {
+          bubbles.push({ x: b.x + (Math.random() - 0.5) * (b.w - 35), y: by + b.h - 18, r: Math.random() * 3.5 + 2, vy: Math.random() * 1.4 + 0.7, alpha: 0.9 });
+        }
+        for (let i = bubbles.length - 1; i >= 0; i--) {
+          const bub = bubbles[i];
+          bub.y -= bub.vy; bub.alpha -= 0.008;
+          if (bub.y < by + 25 || bub.alpha <= 0) { bubbles.splice(i, 1); continue; }
+          ctx.globalAlpha = bub.alpha;
+          ctx.beginPath(); ctx.arc(bub.x, bub.y, bub.r, 0, Math.PI * 2);
+          ctx.strokeStyle = '#34d399'; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.globalAlpha = 1;
         }
       }
 
-      // 3. Animasi Partikel Aliran Energi Naik (Jika semua terisi & tidak punah)
-      const allPlaced = cards.filter(c => !c.isDecomposer).every(c => c.placed);
-      if (allPlaced && extinctTrofik === null) {
-        if (Math.random() < 0.25) {
-          energyFlowDots.push({
-            x: cx + (Math.random() - 0.5) * 80,
-            y: topY + totalH - 15,
-            speed: 1.5 + Math.random() * 1.2,
-            alpha: 0.9
-          });
-        }
-      }
-      for (let i = energyFlowDots.length - 1; i >= 0; i--) {
-        const d = energyFlowDots[i];
-        d.y -= d.speed;
-        d.alpha -= 0.004;
-        if (d.y < topY + 15 || d.alpha <= 0) {
-          energyFlowDots.splice(i, 1);
-          continue;
-        }
-        ctx.globalAlpha = d.alpha;
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, 3.5, 0, Math.PI * 2);
-        ctx.fillStyle = '#facc15';
-        ctx.fill();
-        ctx.globalAlpha = 1;
-      }
-
-      // 4. Gambar Kartu yang Belum Ditempatkan (Mode Kuis)
+      // Gambar Kartu (Bahan Pangan, Mikroba, atau Tombol Aksi Modern)
       for (let c of cards) {
-        if (c.placed) continue;
+        if (!c.visible) continue;
         const isGrabbed = (c === grabbedCard);
+        ctx.globalAlpha = c.done ? 0.35 : 1.0;
+
         ctx.beginPath();
         ctx.roundRect(c.x - c.w / 2, c.y - c.h / 2, c.w, c.h, 10);
         ctx.fillStyle = isGrabbed ? '#1e293b' : 'rgba(15, 23, 42, 0.94)';
         ctx.fill();
         ctx.lineWidth = isGrabbed ? 3 : 2;
-        ctx.strokeStyle = isGrabbed ? '#34d399' : (c.isDecomposer ? '#c084fc' : '#38bdf8');
+        ctx.strokeStyle = isGrabbed ? '#34d399' : c.color;
         ctx.stroke();
 
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 13.5px Segoe UI, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(`${c.emoji} ${c.name}`, c.x, c.y + 5);
+        if (c.kind === 'substrate' || c.kind === 'action') {
+          ctx.font = 'bold 12.5px Segoe UI, sans-serif';
+          ctx.fillText(c.kind === 'action' ? c.name : `${c.emoji} ${c.name}`, c.x, c.y + 4);
+        } else {
+          ctx.font = 'italic bold 11.5px Segoe UI, sans-serif';
+          ctx.fillText(`${c.emoji} ${c.name}`, c.x, c.y - 3);
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '10px Segoe UI, sans-serif';
+          ctx.fillText(`Kingdom ${c.kingdom}`, c.x, c.y + 13);
+        }
+        ctx.globalAlpha = 1.0;
       }
 
-      // 5. Partikel Ledakan
+      // Partikel Efek
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx; p.y += p.vy; p.alpha -= 0.025;
@@ -1027,27 +1235,16 @@
         ctx.globalAlpha = 1;
       }
 
-      // 6. Kursor Tangan Pengguna + Progress Kepalan Tangan
-      if (handCursor.active) {
+      // Kursor Hand Tracking (jika kamera aktif)
+      if (handPointer.active) {
         ctx.beginPath();
-        ctx.arc(handCursor.x, handCursor.y, handCursor.isPinching ? 11 : 19, 0, Math.PI * 2);
-        ctx.strokeStyle = handCursor.isFist ? '#ef4444' : (handCursor.isPinching ? '#34d399' : '#38bdf8');
+        ctx.arc(handPointer.x, handPointer.y, handPointer.isPinching ? 10 : 18, 0, Math.PI * 2);
+        ctx.strokeStyle = handPointer.isPinching ? '#34d399' : '#38bdf8';
         ctx.lineWidth = 3;
         ctx.stroke();
-
-        if (handCursor.isPinching) {
+        if (handPointer.isPinching) {
           ctx.fillStyle = 'rgba(52, 211, 153, 0.35)';
           ctx.fill();
-        }
-
-        // Lingkaran indikator saat menahan kepalan tangan untuk simulasi kepunahan
-        if (fistTargetTrofik !== null && fistHoldStart > 0) {
-          const progress = Math.min(1, (Date.now() - fistHoldStart) / 850);
-          ctx.beginPath();
-          ctx.arc(handCursor.x, handCursor.y, 26, -Math.PI / 2, -Math.PI / 2 + progress * Math.PI * 2);
-          ctx.strokeStyle = '#f43f5e';
-          ctx.lineWidth = 4;
-          ctx.stroke();
         }
       }
 
