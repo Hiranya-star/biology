@@ -3,129 +3,744 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>3D Hologram Hand Manipulator</title>
+  <title>Lab Ekosistem & Piramida Ekologi 3-in-1 - Biologi SMA Kelas 10</title>
   <style>
-    body { margin: 0; overflow: hidden; background-color: #070b14; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    
-    /* Panel Informasi */
-    #info {
-      position: absolute; top: 15px; left: 15px; color: #00ffcc;
-      background: rgba(10, 15, 28, 0.8); padding: 14px 18px; border-radius: 10px;
-      border: 1px solid rgba(0, 255, 204, 0.4); pointer-events: none; z-index: 10;
-      backdrop-filter: blur(5px); font-size: 14px; line-height: 1.5;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: #060b16;
+      color: #f8fafc;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
     }
 
-    /* Panel Kontrol Bentuk & Warna */
-    #controls {
-      position: absolute; bottom: 20px; left: 20px; z-index: 10;
-      display: flex; flex-direction: column; gap: 10px;
-      background: rgba(10, 15, 28, 0.8); padding: 15px; border-radius: 10px;
-      border: 1px solid rgba(0, 255, 204, 0.4); backdrop-filter: blur(5px);
+    canvas#ecoCanvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
     }
-    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
-    button {
-      background: transparent; color: #00ffcc; border: 1px solid #00ffcc;
-      padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: bold;
-      transition: all 0.2s; font-size: 12px;
-    }
-    button:hover, button.active { background: #00ffcc; color: #070b14; }
-    .color-btn { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; padding: 0; }
 
-    /* Container Preview Kamera + Canvas Skeleton */
-    #cam-container {
-      position: absolute; bottom: 20px; right: 20px; width: 240px; height: 180px;
-      border-radius: 10px; border: 2px solid #00ffcc; overflow: hidden; z-index: 10;
+    /* Panel Kiri Atas: Mode, Ekosistem & Jenis Piramida */
+    #left-panel {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      border-radius: 12px;
+      padding: 12px 14px;
+      width: 325px;
+      backdrop-filter: blur(8px);
+      z-index: 10;
+    }
+    #left-panel h1 {
+      font-size: 15px;
+      color: #34d399;
+      margin-bottom: 8px;
+    }
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .ui-btn {
+      flex: 1;
+      background: rgba(30, 41, 59, 0.9);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 6px 8px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .ui-btn:hover, .ui-btn.active {
+      background: #059669;
+      border-color: #34d399;
+      color: #ffffff;
+    }
+    .ui-btn.quiz-active {
+      background: #d97706;
+      border-color: #fbbf24;
+      color: #ffffff;
+    }
+    .ui-btn.pyr-active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    .guide-text {
+      font-size: 11.5px;
+      color: #94a3b8;
+      line-height: 1.45;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      padding-top: 7px;
+    }
+    .guide-text b { color: #38bdf8; }
+
+    /* Panel Kanan Atas: Skor, Timer & Kontrol */
+    #right-panel {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 12px;
+      padding: 12px 14px;
+      width: 220px;
+      backdrop-filter: blur(8px);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+    .stat-val { color: #fbbf24; }
+    .action-btn {
+      background: #0284c7;
+      color: white;
+      border: none;
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .action-btn:hover { background: #0369a1; }
+    .sound-btn { background: #334155; }
+
+    /* Kartu Materi & Feedback Bawah */
+    #bio-feedback {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.94);
+      border: 2px solid #38bdf8;
+      border-radius: 12px;
+      padding: 12px 18px;
+      max-width: 580px;
+      width: 90%;
+      backdrop-filter: blur(10px);
+      z-index: 10;
+      text-align: center;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+    }
+    #bio-feedback h3 {
+      font-size: 15px;
+      color: #38bdf8;
+      margin-bottom: 4px;
+    }
+    #bio-feedback p {
+      font-size: 12.5px;
+      color: #e2e8f0;
+      line-height: 1.45;
+    }
+
+    /* Preview Webcam */
+    #cam-box {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      width: 175px;
+      height: 130px;
+      border-radius: 10px;
+      border: 2px solid #34d399;
+      overflow: hidden;
       background: #000;
+      z-index: 10;
     }
-    #webcam, #output_canvas {
-      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-      transform: scaleX(-1); object-fit: cover;
+    #webcam {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+    #cam-status {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 11px;
+      color: #34d399;
+      text-align: center;
     }
   </style>
 
-  <!-- Three.js & MediaPipe Libraries -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- MediaPipe Hands -->
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
 </head>
 <body>
 
-  <div id="info">
-    <strong>🤖 3D Hand Controller</strong><br>
-    • <b>Geser Telapak Tangan:</b> Putar Objek 3D<br>
-    • <b>Cubit (Jempol & Telunjuk):</b> Zoom In / Out
-  </div>
-
-  <!-- UI Kontrol -->
-  <div id="controls">
-    <div style="color: #fff; font-size: 12px; font-weight: bold;">BENTUK HOLOGRAM:</div>
-    <div class="btn-group" id="shape-buttons">
-      <button class="active" onclick="changeShape('icosahedron', this)">Crystal</button>
-      <button onclick="changeShape('torus', this)">Torus Knot</button>
-      <button onclick="changeShape('sphere', this)">Globe</button>
-      <button onclick="changeShape('box', this)">Cube</button>
+  <!-- Panel Kiri Atas -->
+  <div id="left-panel">
+    <h1>🌿 Lab Piramida Ekologi (Kelas 10)</h1>
+    
+    <!-- Pilih Mode Belajar vs Kuis -->
+    <div class="btn-row">
+      <button class="ui-btn active" id="btn-mode-learn" onclick="setAppMode('learn')">📖 Mode Belajar</button>
+      <button class="ui-btn" id="btn-mode-quiz" onclick="setAppMode('quiz')">🏆 Mode Kuis</button>
     </div>
 
-    <div style="color: #fff; font-size: 12px; font-weight: bold; margin-top: 5px;">WARNA HOLOGRAM:</div>
-    <div class="btn-group">
-      <button class="color-btn" style="background: #00ffcc;" onclick="changeColor(0x00ffcc)"></button>
-      <button class="color-btn" style="background: #ff0077;" onclick="changeColor(0xff0077)"></button>
-      <button class="color-btn" style="background: #ffaa00;" onclick="changeColor(0xffaa00)"></button>
-      <button class="color-btn" style="background: #aa00ff;" onclick="changeColor(0xaa00ff)"></button>
+    <!-- Pilih Ekosistem -->
+    <div class="btn-row">
+      <button class="ui-btn active" id="btn-eco-sawah" onclick="setEcosystem('sawah')">🌾 Sawah</button>
+      <button class="ui-btn" id="btn-eco-laut" onclick="setEcosystem('laut')">🌊 Laut</button>
+    </div>
+
+    <!-- Pilih Jenis Piramida -->
+    <div class="btn-row">
+      <button class="ui-btn pyr-active" id="btn-pyr-energy" onclick="setPyramidType('energy')">1️⃣ Energi</button>
+      <button class="ui-btn" id="btn-pyr-biomass" onclick="setPyramidType('biomass')">2️⃣ Biomassa</button>
+      <button class="ui-btn" id="btn-pyr-number" onclick="setPyramidType('number')">3️⃣ Jumlah</button>
+    </div>
+
+    <div class="guide-text" id="guide-box">
+      • <b>Angkat 1–3 Jari:</b> Ganti jenis piramida<br>
+      • <b>Kepalkan Tangan (0 Jari) pada Tingkat Piramida:</b> Simulasi kepunahan spesies (Efek Domino)<br>
+      • <b>Cubit (Jempol+Telunjuk):</b> Pindahkan kartu / klik
     </div>
   </div>
 
-  <!-- Preview Kamera & Garis Tangan -->
-  <div id="cam-container">
+  <!-- Panel Kanan Atas -->
+  <div id="right-panel">
+    <div class="stat-row" id="quiz-stats" style="display: none;">
+      <span>⏱️ Waktu: <span class="stat-val" id="timer-val">60s</span></span>
+      <span>⭐ Skor: <span class="stat-val" id="score-val">0</span></span>
+    </div>
+    <div class="stat-row">
+      <span>🏅 Rekor Terbaik:</span>
+      <span class="stat-val" id="highscore-val">0</span>
+    </div>
+    <button class="action-btn" onclick="resetCurrentMode()">🔄 Reset / Pulihkan Ekosistem</button>
+    <button class="action-btn sound-btn" id="sound-toggle" onclick="toggleSound()">🔊 Suara: Aktif</button>
+  </div>
+
+  <!-- Kartu Penjelasan Materi Biologi -->
+  <div id="bio-feedback">
+    <h3 id="fb-title">Mode Belajar: Piramida Energi Ekosistem Sawah</h3>
+    <p id="fb-desc">Amati aliran partikel energi (10% naik ke trofik atas, 90% terbuang sebagai panas). Arahkan tangan ke salah satu tingkat piramida lalu <b>kepalkan tangan</b> (atau klik) untuk mensimulasikan gangguan ekosistem!</p>
+  </div>
+
+  <!-- Preview Webcam -->
+  <div id="cam-box">
+    <div id="cam-status">Memuat Kamera...</div>
     <video id="webcam" autoplay playsinline></video>
-    <canvas id="output_canvas" width="240" height="180"></canvas>
   </div>
+
+  <canvas id="ecoCanvas"></canvas>
 
   <script>
-    // ==========================================
-    // 1. SETUP THREE.JS (OBJEK 3D)
-    // ==========================================
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-    camera.position.z = 5;
+    const canvas = document.getElementById('ecoCanvas');
+    const ctx = canvas.getContext('2d');
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    document.body.appendChild(renderer.domElement);
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
 
-    // Kumpulan Bentuk Geometri
-    const geometries = {
-      icosahedron: new THREE.IcosahedronGeometry(1.6, 1),
-      torus: new THREE.TorusKnotGeometry(1.1, 0.35, 100, 16),
-      sphere: new THREE.SphereGeometry(1.6, 24, 24),
-      box: new THREE.BoxGeometry(2.1, 2.1, 2.1, 4, 4, 4)
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      layoutCards();
+    });
+
+    // ==========================================
+    // 1. WEB AUDIO API (EFEK SUARA SINTETIS)
+    // ==========================================
+    let soundEnabled = true;
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-toggle').textContent = soundEnabled ? "🔊 Suara: Aktif" : "🔇 Suara: Mati";
+    }
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+
+      if (type === 'grab') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.exponentialRampToValueAtTime(660, now + 0.08);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+        osc.start(now); osc.stop(now + 0.08);
+      } else if (type === 'success') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, now); // C5
+        osc.frequency.setValueAtTime(659.25, now + 0.09); // E5
+        osc.frequency.setValueAtTime(783.99, now + 0.18); // G5
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+        osc.start(now); osc.stop(now + 0.35);
+      } else if (type === 'error') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.linearRampToValueAtTime(110, now + 0.25);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+        osc.start(now); osc.stop(now + 0.25);
+      } else if (type === 'alarm') {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(280, now);
+        osc.frequency.setValueAtTime(210, now + 0.15);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+        osc.start(now); osc.stop(now + 0.35);
+      }
+    }
+
+    // ==========================================
+    // 2. DATABASE EKOSISTEM & 3 JENIS PIRAMIDA
+    // ==========================================
+    const DATA = {
+      sawah: {
+        name: "Ekosistem Sawah",
+        decomposer: {
+          name: "Jamur & Bakteri",
+          emoji: "🍄",
+          info: "Dekomposer (Pengurai): Menguraikan bangkai dan sisa organik dari semua tingkat trofik menjadi mineral anorganik (hara) yang diserap kembali oleh akar Padi."
+        },
+        tiers: [
+          {
+            trofik: 1, level: "Trofik I (Produsen)", name: "Padi", emoji: "🌾", color: "#10b981",
+            energy: { val: "10.000 kkal", ratio: 1.0 },
+            biomass: { val: "1.200 g/m²", ratio: 1.0 },
+            number: { val: "10.000 batang", ratio: 1.0 },
+            info: "Produsen (Autotrof): Padi menangkap cahaya matahari melalui fotosintesis dan menyediakan energi dasar bagi seluruh ekosistem sawah."
+          },
+          {
+            trofik: 2, level: "Trofik II (Konsumen I)", name: "Belalang", emoji: "🦗", color: "#3b82f6",
+            energy: { val: "1.000 kkal", ratio: 0.72 },
+            biomass: { val: "240 g/m²", ratio: 0.68 },
+            number: { val: "850 ekor", ratio: 0.65 },
+            info: "Konsumen Primer (Herbivora): Belalang memakan daun padi dan meneruskan sekitar 10% energi ke tingkat berikutnya."
+          },
+          {
+            trofik: 3, level: "Trofik III (Konsumen II)", name: "Katak", emoji: "🐸", color: "#f59e0b",
+            energy: { val: "100 kkal", ratio: 0.48 },
+            biomass: { val: "45 g/m²", ratio: 0.42 },
+            number: { val: "60 ekor", ratio: 0.38 },
+            info: "Konsumen Sekunder (Karnivora I): Katak mengendalikan populasi belalang di sawah dengan menyerap 10% energi dari mangsanya."
+          },
+          {
+            trofik: 4, level: "Trofik IV (Konsumen III)", name: "Elang", emoji: "🦅", color: "#ef4444",
+            energy: { val: "10 kkal", ratio: 0.25 },
+            biomass: { val: "6 g/m²", ratio: 0.22 },
+            number: { val: "2 ekor", ratio: 0.18 },
+            info: "Konsumen Puncak: Elang menerima sisa energi terkecil (10 kkal), sehingga jumlah populasinya paling sedikit di alam."
+          }
+        ]
+      },
+      laut: {
+        name: "Ekosistem Laut",
+        decomposer: {
+          name: "Bakteri Laut",
+          emoji: "🦠",
+          info: "Dekomposer Perairan: Bakteri saprofit dasar laut mendaur ulang bangkai organisme laut menjadi nutrien (nitrat & fosfat) bagi Fitoplankton."
+        },
+        tiers: [
+          {
+            trofik: 1, level: "Trofik I (Produsen)", name: "Fitoplankton", emoji: "🌿", color: "#10b981",
+            energy: { val: "10.000 kkal", ratio: 1.0 },
+            // Kasus Piramida Biomassa Terbalik di Laut!
+            biomass: { val: "4 g/m²", ratio: 0.35 },
+            number: { val: "500.000 sel", ratio: 1.0 },
+            info: "Produsen Laut: Fitoplankton berfotosintesis di permukaan laut. Uniknya, pada piramida biomassa berat keringnya kecil (4 g/m²) karena sangat cepat dimakan & cepat membelah diri."
+          },
+          {
+            trofik: 2, level: "Trofik II (Konsumen I)", name: "Zooplankton", emoji: "🦐", color: "#3b82f6",
+            energy: { val: "1.000 kkal", ratio: 0.72 },
+            biomass: { val: "21 g/m²", ratio: 0.85 },
+            number: { val: "45.000 ekor", ratio: 0.65 },
+            info: "Konsumen Primer: Zooplankton memangsa fitoplankton. Pada piramida biomassa laut, massa total zooplankton lebih besar dari fitoplankton (piramida terbalik)."
+          },
+          {
+            trofik: 3, level: "Trofik III (Konsumen II)", name: "Ikan Kecil", emoji: "🐟", color: "#f59e0b",
+            energy: { val: "100 kkal", ratio: 0.48 },
+            biomass: { val: "12 g/m²", ratio: 0.58 },
+            number: { val: "300 ekor", ratio: 0.38 },
+            info: "Konsumen Sekunder: Ikan pelagis kecil memangsa zooplankton dan menyimpan energi 100 kkal."
+          },
+          {
+            trofik: 4, level: "Trofik IV (Konsumen III)", name: "Hiu", emoji: "🦈", color: "#ef4444",
+            energy: { val: "10 kkal", ratio: 0.25 },
+            biomass: { val: "3 g/m²", ratio: 0.26 },
+            number: { val: "2 ekor", ratio: 0.18 },
+            info: "Konsumen Puncak Laut: Hiu menempati trofik tertinggi dengan energi 10 kkal dan menjaga keseimbangan populasi ikan di laut."
+          }
+        ]
+      }
     };
 
-    const material = new THREE.MeshBasicMaterial({ color: 0x00ffcc, wireframe: true });
-    const hologramMesh = new THREE.Mesh(geometries.icosahedron, material);
-    scene.add(hologramMesh);
+    // ==========================================
+    // 3. STATE APLIKASI
+    // ==========================================
+    let appMode = 'learn'; // 'learn' | 'quiz'
+    let ecoKey = 'sawah';
+    let pyrType = 'energy'; // 'energy' | 'biomass' | 'number'
 
-    // Fungsi Tombol Ganti Bentuk & Warna
-    function changeShape(type, btnElement) {
-      hologramMesh.geometry = geometries[type];
-      document.querySelectorAll('#shape-buttons button').forEach(b => b.classList.remove('active'));
-      btnElement.classList.add('active');
+    let cards = [];
+    let decomposerCard = null;
+    let decomposerActive = false;
+    let extinctTrofik = null; // 1..4 jika ada spesies punah (simulasi gangguan)
+
+    let grabbedCard = null;
+    let particles = [];
+    let energyFlowDots = [];
+    let handCursor = { x: -100, y: -100, isPinching: false, isFist: false, active: false };
+    let fistHoldStart = 0;
+    let fistTargetTrofik = null;
+    let lastGestureTime = 0;
+
+    // State Kuis
+    let score = 0;
+    let highScore = parseInt(localStorage.getItem('ecoHighScore') || '0');
+    let timeLeft = 60;
+    let timerInterval = null;
+
+    document.getElementById('highscore-val').textContent = highScore;
+
+    function setFeedback(title, desc, borderColor = "#38bdf8") {
+      const box = document.getElementById('bio-feedback');
+      document.getElementById('fb-title').textContent = title;
+      document.getElementById('fb-title').style.color = borderColor;
+      document.getElementById('fb-desc').textContent = desc;
+      box.style.borderColor = borderColor;
     }
-
-    function changeColor(hexColor) {
-      hologramMesh.material.color.setHex(hexColor);
-    }
-
-    // Variabel target pergerakan
-    let targetRotX = 0, targetRotY = 0, targetScale = 1;
 
     // ==========================================
-    // 2. SETUP MEDIAPIPE HANDS & SKELETON DRAWING
+    // 4. PENGATURAN MODE, EKOSISTEM & PIRAMIDA
+    // ==========================================
+    function setAppMode(mode) {
+      appMode = mode;
+      document.getElementById('btn-mode-learn').classList.toggle('active', mode === 'learn');
+      document.getElementById('btn-mode-quiz').classList.toggle('quiz-active', mode === 'quiz');
+      document.getElementById('quiz-stats').style.display = mode === 'quiz' ? 'flex' : 'none';
+      resetCurrentMode();
+    }
+
+    function setEcosystem(key) {
+      ecoKey = key;
+      document.getElementById('btn-eco-sawah').classList.toggle('active', key === 'sawah');
+      document.getElementById('btn-eco-laut').classList.toggle('active', key === 'laut');
+      resetCurrentMode();
+    }
+
+    function setPyramidType(type) {
+      pyrType = type;
+      document.getElementById('btn-pyr-energy').classList.toggle('pyr-active', type === 'energy');
+      document.getElementById('btn-pyr-biomass').classList.toggle('pyr-active', type === 'biomass');
+      document.getElementById('btn-pyr-number').classList.toggle('pyr-active', type === 'number');
+
+      const typeNames = {
+        energy: "Piramida Energi (Satuan: kkal)",
+        biomass: "Piramida Biomassa (Berat Kering: g/m²)",
+        number: "Piramida Jumlah (Populasi Individu)"
+      };
+      if (type === 'biomass' && ecoKey === 'laut') {
+        setFeedback(
+          "💡 Fenomena Piramida Biomassa Terbalik (Ekosistem Laut)",
+          "Perhatikan bentuk piramidanya! Berat kering Fitoplankton (4 g/m²) lebih kecil dibanding Zooplankton (21 g/m²) karena fitoplankton memiliki umur pendek dan laju reproduksi sangat cepat.",
+          "#fbbf24"
+        );
+      } else {
+        setFeedback(
+          `📊 ${typeNames[type]} — ${DATA[ecoKey].name}`,
+          appMode === 'learn'
+            ? "Arahkan tangan ke salah satu tingkat piramida lalu kepalkan tangan (atau klik) untuk menguji efek domino kepunahan spesies!"
+            : "Susun seluruh organisme dan Dekomposer sebelum waktu habis!",
+          "#38bdf8"
+        );
+      }
+    }
+
+    function resetCurrentMode() {
+      clearInterval(timerInterval);
+      grabbedCard = null;
+      extinctTrofik = null;
+
+      const eco = DATA[ecoKey];
+
+      if (appMode === 'learn') {
+        // MODE BELAJAR: Semua langsung terpasang agar siswa bisa mengeksplorasi
+        cards = eco.tiers.map(t => ({
+          ...t,
+          x: 0, y: 0, homeX: 0, homeY: 0, w: 140, h: 56,
+          placed: true,
+          isDecomposer: false
+        }));
+        decomposerActive = true;
+        decomposerCard = {
+          ...eco.decomposer,
+          x: 0, y: 0, homeX: 0, homeY: 0, w: 150, h: 60,
+          placed: true,
+          isDecomposer: true
+        };
+        setFeedback(
+          `📖 Mode Belajar: ${eco.name}`,
+          "Semua tingkatan trofik dan Dekomposer aktif. Arahkan kursor tangan ke salah satu tingkat piramida lalu kepalkan tangan (0 jari) atau klik untuk mensimulasikan kepunahan spesies!",
+          "#34d399"
+        );
+      } else {
+        // MODE KUIS: Kartu diacak di sisi kiri & timer berjalan
+        score = 0;
+        timeLeft = 60;
+        document.getElementById('score-val').textContent = score;
+        document.getElementById('timer-val').textContent = `${timeLeft}s`;
+        decomposerActive = false;
+
+        const allItems = [
+          ...eco.tiers.map(t => ({ ...t, isDecomposer: false })),
+          { ...eco.decomposer, isDecomposer: true }
+        ].sort(() => Math.random() - 0.5);
+
+        cards = allItems.map((item, idx) => ({
+          ...item,
+          x: 105,
+          y: 225 + idx * 72,
+          homeX: 105,
+          homeY: 225 + idx * 72,
+          w: 145,
+          h: 54,
+          placed: false
+        }));
+        decomposerCard = cards.find(c => c.isDecomposer);
+
+        timerInterval = setInterval(() => {
+          timeLeft--;
+          document.getElementById('timer-val').textContent = `${timeLeft}s`;
+          if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            playTone('alarm');
+            setFeedback(
+              `⏰ Waktu Habis! Skor Akhir: ${score}`,
+              "Tekan tombol 'Reset / Pulihkan Ekosistem' di kanan atas untuk mencoba tantangan kuis lagi.",
+              "#f43f5e"
+            );
+          }
+        }, 1000);
+
+        setFeedback(
+          "🏆 Mode Kuis Dimulai! (60 Detik)",
+          "Cubit kartu organisme di kiri dan susun ke dalam piramida + letakkan Dekomposer di kotak kanan piramida!",
+          "#fbbf24"
+        );
+      }
+    }
+
+    function layoutCards() {
+      if (appMode === 'quiz') {
+        cards.forEach((c, idx) => {
+          c.homeX = 105;
+          c.homeY = 225 + idx * 72;
+          if (!c.placed && c !== grabbedCard) {
+            c.x = c.homeX;
+            c.y = c.homeY;
+          }
+        });
+      }
+    }
+
+    // ==========================================
+    // 5. GEOMETRI PIRAMIDA & ZONA DEKOMPOSER
+    // ==========================================
+    function getPyramidGeometry() {
+      const cx = width * 0.52;
+      const topY = 120;
+      const totalH = Math.min(410, height - 280);
+      const tierH = totalH / 4;
+      const maxW = Math.min(480, width * 0.40);
+
+      const eco = DATA[ecoKey];
+      const tiers = [];
+
+      for (let i = 0; i < 4; i++) {
+        const trofikNum = 4 - i;
+        const spec = eco.tiers.find(t => t.trofik === trofikNum);
+        const metric = spec[pyrType];
+        const y1 = topY + i * tierH;
+        const y2 = y1 + tierH - 6;
+
+        // Lebar balok mengikuti rasio jenis piramida (Energi, Biomassa, atau Jumlah)
+        let boxW = Math.max(130, metric.ratio * maxW);
+
+        // Jika terjadi gangguan ekosistem (efek domino), ubah lebar populasi secara dramatis!
+        let statusTag = "";
+        if (extinctTrofik !== null) {
+          if (trofikNum === extinctTrofik) {
+            boxW = 95;
+            statusTag = "💀 PUNAH (Gangguan)";
+          } else if (trofikNum === extinctTrofik - 1) {
+            // Mangsa langsung meledak populasinya karena predator hilang!
+            boxW = maxW * 1.18;
+            statusTag = "⚠️ POPULASI MELEDAK!";
+          } else if (trofikNum > extinctTrofik) {
+            // Predator di atasnya kelaparan & menyusut!
+            boxW = Math.max(110, boxW * 0.65);
+            statusTag = "📉 MENYUSUT (Kelaparan)";
+          }
+        }
+
+        tiers.push({
+          trofik: trofikNum,
+          spec,
+          metric,
+          cx,
+          y1,
+          y2,
+          midY: (y1 + y2) / 2,
+          w: boxW,
+          statusTag
+        });
+      }
+
+      // Kotak Zona Dekomposer di sebelah kanan piramida
+      const decompZone = {
+        x: cx + maxW * 0.68 + 60,
+        y: topY + totalH * 0.5,
+        w: 155,
+        h: 110
+      };
+
+      return { tiers, decompZone, cx, topY, totalH };
+    }
+
+    function triggerExtinction(trofikNum) {
+      if (extinctTrofik === trofikNum) {
+        extinctTrofik = null;
+        playTone('success');
+        setFeedback("✅ Ekosistem Dipulihkan", "Keseimbangan rantai makanan kembali normal.", "#34d399");
+        return;
+      }
+
+      extinctTrofik = trofikNum;
+      playTone('alarm');
+      const victim = DATA[ecoKey].tiers.find(t => t.trofik === trofikNum);
+      const prey = DATA[ecoKey].tiers.find(t => t.trofik === trofikNum - 1);
+      const pred = DATA[ecoKey].tiers.find(t => t.trofik === trofikNum + 1);
+
+      let msg = `Jika ${victim.name} (Trofik ${trofikNum}) punah: `;
+      if (prey) msg += `populasi ${prey.name} akan MELEDAK tak terkendali sehingga menghabiskan sumber makanannya. `;
+      if (pred) msg += `Sementara populasi ${pred.name} akan MENYUSUT drastis karena kehilangan sumber energi.`;
+      if (!prey && pred) msg += `Seluruh tingkat trofik di atasnya akan runtuh karena Produsen adalah satu-satunya pintu masuk energi ekosistem!`;
+
+      setFeedback(`⚠️ Simulasi Gangguan: ${victim.name} Punah!`, msg, "#f43f5e");
+    }
+
+    function spawnParticles(x, y, color) {
+      for (let i = 0; i < 25; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = Math.random() * 5 + 2;
+        particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, alpha: 1, color });
+      }
+    }
+
+    // Evaluasi pelepasan kartu pada Mode Kuis
+    function evaluateQuizDrop(card) {
+      if (timeLeft <= 0) return;
+      const { tiers, decompZone } = getPyramidGeometry();
+
+      // 1. Cek jika kartu Dekomposer
+      if (card.isDecomposer) {
+        if (Math.abs(card.x - decompZone.x) < decompZone.w / 2 + 25 && Math.abs(card.y - decompZone.y) < decompZone.h / 2 + 25) {
+          card.placed = true;
+          decomposerActive = true;
+          score += 100;
+          updateScore();
+          playTone('success');
+          spawnParticles(decompZone.x, decompZone.y, '#c084fc');
+          setFeedback(`✅ Benar! ${card.name}`, card.info, "#c084fc");
+          checkQuizComplete();
+          return;
+        }
+      } else {
+        // 2. Cek tingkat piramida
+        for (let t of tiers) {
+          if (card.y >= t.y1 && card.y <= t.y2 && Math.abs(card.x - t.cx) <= t.w / 2 + 25) {
+            if (card.trofik === t.trofik) {
+              card.placed = true;
+              score += 100;
+              updateScore();
+              playTone('success');
+              spawnParticles(t.cx, t.midY, card.color);
+              setFeedback(`✅ Tepat! ${card.name} — ${t.spec.level}`, card.info, "#34d399");
+              checkQuizComplete();
+              return;
+            } else {
+              score = Math.max(0, score - 25);
+              updateScore();
+              playTone('error');
+              setFeedback(
+                `❌ Salah Tingkat Trofik! (-25 Poin)`,
+                `${card.name} bukan berada di ${t.spec.level}. Perhatikan urutan makan dan dimakan!`,
+                "#f43f5e"
+              );
+              break;
+            }
+          }
+        }
+      }
+      card.x = card.homeX;
+      card.y = card.homeY;
+    }
+
+    function updateScore() {
+      document.getElementById('score-val').textContent = score;
+      if (score > highScore) {
+        highScore = score;
+        localStorage.setItem('ecoHighScore', highScore);
+        document.getElementById('highscore-val').textContent = highScore;
+      }
+    }
+
+    function checkQuizComplete() {
+      if (cards.every(c => c.placed)) {
+        clearInterval(timerInterval);
+        const bonus = timeLeft * 5;
+        score += bonus;
+        updateScore();
+        setFeedback(
+          `🎉 Kuis Selesai! Skor Total: ${score} (Bonus Waktu +${bonus})`,
+          "Kamu berhasil menyusun seluruh piramida ekologi beserta siklus dekomposer! Sekarang kamu juga bisa mengepalkan tangan di atas tingkat piramida untuk menguji simulasi kepunahan.",
+          "#34d399"
+        );
+      }
+    }
+
+    // Dukungan klik mouse cadangan untuk simulasi kepunahan
+    canvas.addEventListener('click', (e) => {
+      const { tiers } = getPyramidGeometry();
+      for (let t of tiers) {
+        const isFilled = cards.some(c => !c.isDecomposer && c.trofik === t.trofik && c.placed);
+        if (isFilled && e.clientY >= t.y1 && e.clientY <= t.y2 && Math.abs(e.clientX - t.cx) <= t.w / 2) {
+          triggerExtinction(t.trofik);
+          break;
+        }
+      }
+    });
+
+    resetCurrentMode();
+
+    // ==========================================
+    // 6. MEDIAPIPE HANDS & DETEKSI GESTUR
     // ==========================================
     const videoElement = document.getElementById('webcam');
-    const canvasElement = document.getElementById('output_canvas');
-    const canvasCtx = canvasElement.getContext('2d');
+    const camStatus = document.getElementById('cam-status');
 
     const hands = new Hands({
       locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
@@ -138,30 +753,100 @@
       minTrackingConfidence: 0.7
     });
 
+    function countFingers(lm) {
+      let count = 0;
+      const tips = [8, 12, 16, 20];
+      const pips = [6, 10, 14, 18];
+      for (let i = 0; i < 4; i++) {
+        if (lm[tips[i]].y < lm[pips[i]].y) count++;
+      }
+      if (Math.hypot(lm[4].x - lm[17].x, lm[4].y - lm[17].y) > 0.25) count++;
+      return count;
+    }
+
     hands.onResults((results) => {
-      // Bersihkan canvas preview setiap frame
-      canvasCtx.save();
-      canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+      camStatus.style.display = 'none';
 
       if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
-        const landmarks = results.multiHandLandmarks[0];
+        const lm = results.multiHandLandmarks[0];
+        const thumb = lm[4];
+        const index = lm[8];
 
-        // Gambar garis kerangka tangan di kotak preview
-        drawConnectors(canvasCtx, landmarks, HAND_CONNECTIONS, { color: '#00ffcc', lineWidth: 2 });
-        drawLandmarks(canvasCtx, landmarks, { color: '#ff0077', lineWidth: 1, radius: 2 });
+        const midX = (1 - (thumb.x + index.x) / 2) * width;
+        const midY = ((thumb.y + index.y) / 2) * height;
+        const pinchDist = Math.hypot(thumb.x - index.x, thumb.y - index.y);
+        const fingers = countFingers(lm);
 
-        // Logika Rotasi (Landmark #9: Pangkal jari tengah)
-        const palm = landmarks[9];
-        targetRotY = (0.5 - palm.x) * Math.PI * 3;
-        targetRotX = (palm.y - 0.5) * Math.PI * 3;
+        const isPinching = pinchDist < 0.055 && fingers <= 2;
+        const isFist = fingers === 0 && pinchDist < 0.08;
 
-        // Logika Zoom (Jarak Landmark #4 Jempol & #8 Telunjuk)
-        const thumbTip = landmarks[4];
-        const indexTip = landmarks[8];
-        const pinchDistance = Math.hypot(thumbTip.x - indexTip.x, thumbTip.y - indexTip.y);
-        targetScale = Math.max(0.4, Math.min(2.5, pinchDistance * 10));
+        handCursor = { x: midX, y: midY, isPinching, isFist, active: true };
+
+        // A. Logika Pinch-to-Drag Kartu (Mode Kuis)
+        if (appMode === 'quiz') {
+          if (isPinching && !isFist) {
+            if (!grabbedCard) {
+              for (let c of cards) {
+                if (!c.placed && Math.abs(midX - c.x) < c.w / 2 + 15 && Math.abs(midY - c.y) < c.h / 2 + 15) {
+                  grabbedCard = c;
+                  playTone('grab');
+                  break;
+                }
+              }
+            }
+            if (grabbedCard) {
+              grabbedCard.x += (midX - grabbedCard.x) * 0.4;
+              grabbedCard.y += (midY - grabbedCard.y) * 0.4;
+            }
+          } else if (grabbedCard) {
+            evaluateQuizDrop(grabbedCard);
+            grabbedCard = null;
+          }
+        }
+
+        // B. Logika Ganti Jenis Piramida (Angkat 1, 2, atau 3 Jari saat tidak mencubit)
+        const now = Date.now();
+        if (!grabbedCard && pinchDist > 0.09 && now - lastGestureTime > 650) {
+          if (fingers === 1 && pyrType !== 'energy') { setPyramidType('energy'); lastGestureTime = now; }
+          else if (fingers === 2 && pyrType !== 'biomass') { setPyramidType('biomass'); lastGestureTime = now; }
+          else if (fingers === 3 && pyrType !== 'number') { setPyramidType('number'); lastGestureTime = now; }
+        }
+
+        // C. Logika Simulasi Gangguan Ekosistem (Kepalkan Tangan di atas tingkat piramida)
+        if (isFist && !grabbedCard) {
+          const { tiers } = getPyramidGeometry();
+          let hoveredTrofik = null;
+          for (let t of tiers) {
+            const isFilled = cards.some(c => !c.isDecomposer && c.trofik === t.trofik && c.placed);
+            if (isFilled && midY >= t.y1 && midY <= t.y2 && Math.abs(midX - t.cx) <= t.w / 2) {
+              hoveredTrofik = t.trofik;
+              break;
+            }
+          }
+          if (hoveredTrofik !== null) {
+            if (fistTargetTrofik !== hoveredTrofik) {
+              fistTargetTrofik = hoveredTrofik;
+              fistHoldStart = now;
+            } else if (now - fistHoldStart > 850) {
+              triggerExtinction(hoveredTrofik);
+              fistTargetTrofik = null;
+              fistHoldStart = 0;
+            }
+          } else {
+            fistTargetTrofik = null;
+          }
+        } else {
+          fistTargetTrofik = null;
+        }
+
+      } else {
+        handCursor.active = false;
+        fistTargetTrofik = null;
+        if (grabbedCard) {
+          evaluateQuizDrop(grabbedCard);
+          grabbedCard = null;
+        }
       }
-      canvasCtx.restore();
     });
 
     const cameraUtils = new Camera(videoElement, {
@@ -171,28 +856,204 @@
     cameraUtils.start();
 
     // ==========================================
-    // 3. RENDER LOOP (60 FPS)
+    // 7. RENDER LOOP CANVAS (60 FPS)
     // ==========================================
-    function animate() {
-      requestAnimationFrame(animate);
+    function draw() {
+      ctx.clearRect(0, 0, width, height);
 
-      // Smoothing pergerakan objek
-      hologramMesh.rotation.x = THREE.MathUtils.lerp(hologramMesh.rotation.x, targetRotX, 0.1);
-      hologramMesh.rotation.y = THREE.MathUtils.lerp(hologramMesh.rotation.y, targetRotY, 0.1);
-      
-      const smoothScale = THREE.MathUtils.lerp(hologramMesh.scale.x, targetScale, 0.1);
-      hologramMesh.scale.set(smoothScale, smoothScale, smoothScale);
+      // Grid Latar Belakang
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.05)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < width; x += 45) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+      }
+      for (let y = 0; y < height; y += 45) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+      }
 
-      renderer.render(scene, camera);
+      const { tiers, decompZone, cx, topY, totalH } = getPyramidGeometry();
+
+      // 1. Gambar Zona Dekomposer & Siklus Nutrisi
+      ctx.beginPath();
+      ctx.roundRect(decompZone.x - decompZone.w / 2, decompZone.y - decompZone.h / 2, decompZone.w, decompZone.h, 14);
+      ctx.fillStyle = decomposerActive ? 'rgba(168, 85, 247, 0.2)' : 'rgba(30, 41, 59, 0.6)';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = decomposerActive ? '#c084fc' : 'rgba(148, 163, 184, 0.4)';
+      ctx.stroke();
+
+      if (decomposerActive && decomposerCard) {
+        ctx.fillStyle = '#e9d5ff';
+        ctx.font = 'bold 14px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${decomposerCard.emoji} ${decomposerCard.name}`, decompZone.x, decompZone.y - 8);
+        ctx.fillStyle = '#c084fc';
+        ctx.font = '11px Segoe UI, sans-serif';
+        ctx.fillText("♻️ Siklus Hara Aktif", decompZone.x, decompZone.y + 14);
+
+        // Garis siklus ungu kembali ke Produsen (dasar piramida)
+        const baseTier = tiers[3];
+        ctx.beginPath();
+        ctx.setLineDash([5, 5]);
+        ctx.moveTo(decompZone.x, decompZone.y + decompZone.h / 2);
+        ctx.lineTo(decompZone.x, baseTier.midY);
+        ctx.lineTo(baseTier.cx + baseTier.w / 2 + 8, baseTier.midY);
+        ctx.strokeStyle = '#c084fc';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else {
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.6)';
+        ctx.font = '12px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText("Kotak Pengurai", decompZone.x, decompZone.y - 6);
+        ctx.fillText("(Dekomposer)", decompZone.x, decompZone.y + 12);
+      }
+
+      // 2. Gambar 4 Tingkat Piramida Ekologi
+      for (let t of tiers) {
+        const matched = cards.find(c => !c.isDecomposer && c.trofik === t.trofik && c.placed);
+        const isExtinct = (extinctTrofik === t.trofik);
+        const isBooming = (extinctTrofik !== null && t.trofik === extinctTrofik - 1);
+
+        ctx.beginPath();
+        ctx.roundRect(t.cx - t.w / 2, t.y1, t.w, t.y2 - t.y1, 10);
+
+        if (isExtinct) {
+          ctx.fillStyle = 'rgba(127, 29, 29, 0.65)';
+          ctx.strokeStyle = '#ef4444';
+        } else if (isBooming) {
+          ctx.fillStyle = 'rgba(180, 83, 9, 0.45)';
+          ctx.strokeStyle = '#f59e0b';
+        } else if (matched) {
+          ctx.fillStyle = `${t.spec.color}33`;
+          ctx.strokeStyle = t.spec.color;
+        } else {
+          ctx.fillStyle = 'rgba(30, 41, 59, 0.65)';
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+        }
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Label Trofik Kiri
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 11.5px Segoe UI, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(t.spec.level, t.cx - t.w / 2 - 12, t.midY + 4);
+
+        // Isi Kotak Piramida
+        if (matched) {
+          ctx.fillStyle = isExtinct ? '#fca5a5' : '#ffffff';
+          ctx.font = 'bold 14.5px Segoe UI, sans-serif';
+          ctx.textAlign = 'center';
+          const mainLabel = `${matched.emoji} ${matched.name} • ${t.metric.val}`;
+          ctx.fillText(mainLabel, t.cx, t.statusTag ? t.midY - 4 : t.midY + 5);
+
+          if (t.statusTag) {
+            ctx.fillStyle = isExtinct ? '#f87171' : '#fbbf24';
+            ctx.font = 'bold 11px Segoe UI, sans-serif';
+            ctx.fillText(t.statusTag, t.cx, t.midY + 14);
+          }
+
+          // Indikator Aliran 10% pada Mode Energi
+          if (pyrType === 'energy' && t.trofik < 4 && !isExtinct) {
+            ctx.fillStyle = '#34d399';
+            ctx.font = 'bold 10.5px Segoe UI, sans-serif';
+            ctx.fillText("⬆️ 10% energi naik", t.cx, t.y1 - 2);
+          }
+        } else {
+          ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
+          ctx.font = '12.5px Segoe UI, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`Letakkan Organisme (${t.metric.val})`, t.cx, t.midY + 4);
+        }
+      }
+
+      // 3. Animasi Partikel Aliran Energi Naik (Jika semua terisi & tidak punah)
+      const allPlaced = cards.filter(c => !c.isDecomposer).every(c => c.placed);
+      if (allPlaced && extinctTrofik === null) {
+        if (Math.random() < 0.25) {
+          energyFlowDots.push({
+            x: cx + (Math.random() - 0.5) * 80,
+            y: topY + totalH - 15,
+            speed: 1.5 + Math.random() * 1.2,
+            alpha: 0.9
+          });
+        }
+      }
+      for (let i = energyFlowDots.length - 1; i >= 0; i--) {
+        const d = energyFlowDots[i];
+        d.y -= d.speed;
+        d.alpha -= 0.004;
+        if (d.y < topY + 15 || d.alpha <= 0) {
+          energyFlowDots.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = d.alpha;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#facc15';
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      // 4. Gambar Kartu yang Belum Ditempatkan (Mode Kuis)
+      for (let c of cards) {
+        if (c.placed) continue;
+        const isGrabbed = (c === grabbedCard);
+        ctx.beginPath();
+        ctx.roundRect(c.x - c.w / 2, c.y - c.h / 2, c.w, c.h, 10);
+        ctx.fillStyle = isGrabbed ? '#1e293b' : 'rgba(15, 23, 42, 0.94)';
+        ctx.fill();
+        ctx.lineWidth = isGrabbed ? 3 : 2;
+        ctx.strokeStyle = isGrabbed ? '#34d399' : (c.isDecomposer ? '#c084fc' : '#38bdf8');
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 13.5px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${c.emoji} ${c.name}`, c.x, c.y + 5);
+      }
+
+      // 5. Partikel Ledakan
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx; p.y += p.vy; p.alpha -= 0.025;
+        if (p.alpha <= 0) { particles.splice(i, 1); continue; }
+        ctx.globalAlpha = p.alpha;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = p.color; ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      // 6. Kursor Tangan Pengguna + Progress Kepalan Tangan
+      if (handCursor.active) {
+        ctx.beginPath();
+        ctx.arc(handCursor.x, handCursor.y, handCursor.isPinching ? 11 : 19, 0, Math.PI * 2);
+        ctx.strokeStyle = handCursor.isFist ? '#ef4444' : (handCursor.isPinching ? '#34d399' : '#38bdf8');
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        if (handCursor.isPinching) {
+          ctx.fillStyle = 'rgba(52, 211, 153, 0.35)';
+          ctx.fill();
+        }
+
+        // Lingkaran indikator saat menahan kepalan tangan untuk simulasi kepunahan
+        if (fistTargetTrofik !== null && fistHoldStart > 0) {
+          const progress = Math.min(1, (Date.now() - fistHoldStart) / 850);
+          ctx.beginPath();
+          ctx.arc(handCursor.x, handCursor.y, 26, -Math.PI / 2, -Math.PI / 2 + progress * Math.PI * 2);
+          ctx.strokeStyle = '#f43f5e';
+          ctx.lineWidth = 4;
+          ctx.stroke();
+        }
+      }
+
+      requestAnimationFrame(draw);
     }
-    animate();
-
-    // Responsif saat layar diubah ukurannya
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
+    draw();
   </script>
 </body>
 </html>
